@@ -862,13 +862,16 @@ function topnav(){
     '<div class="rh-logo">RippleHire</div>'+
   '</div><div class="rh-accent"></div>';
 }
+function pageTitle(){ var t = state.cand ? 'Verify '+state.cand.name : 'Onboarding impersonation check';
+  try{ if(document.title!==t) document.title=t; }catch(e){}
+  return t; }
 function pageheader(){
   // back arrow only when a candidate is selected; it returns to the search step
   var back = state.cand ? '<button type="button" class="rh-back" onclick="changeCandidate()" aria-label="Back to candidate search"><svg viewBox="-5 0 110 100" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m31.395 20.535c1.9141-1.9922 5.082-2.0547 7.0703-0.14062 1.9922 1.9141 2.0547 5.082 0.14062 7.0703l-16.859 17.535h68.254c2.7617 0 5 2.2383 5 5s-2.2383 5-5 5h-68.254l16.859 17.535c1.9141 1.9883 1.8516 5.1562-0.14062 7.0703-1.9883 1.9141-5.1562 1.8516-7.0703-0.14062l-25-26c-1.8594-1.9336-1.8594-4.9961 0-6.9297z"/></svg></button>' : '';
   // Activity (audit) icon now lives on the candidate card (top-right), not in the page header.
   return '<div class="rh-ph">'+
     back+
-    '<div><h1>Onboarding impersonation check</h1></div>'+
+    '<div><h1>'+h(pageTitle())+'</h1></div>'+
     (state.cand ? '' : '<div class="rh-ph-acts">'+wlHeadActions()+'</div>')+
   '</div>';
 }
@@ -963,10 +966,10 @@ function aiReason(r){
   if(st==='nomatch') return 'Looks like a different person';
   return '';
 }
-function aiStateLabel(r){ var st=photoState(r); return st==='cant'?"Couldn’t compare":(st==='nomatch'?'Not a match':(st==='review'?'Needs review':'Match')); }
+function aiStateLabel(r){ var st=photoState(r); return st==='cant'?"Unverifiable":(st==='nomatch'?'Not a match':(st==='review'?'Needs review':'Match')); }
 
 /* the human's action on a flagged row (structured, non-binding on the number) */
-var ACTIONS = { same:'Same person', notmatch:'Not a match', ignore:'Unverifiable' };
+var ACTIONS = { same:'Same person', notmatch:'Not a match', ignore:'Can\'t confirm' };
 /* reasons come from the admin (Review reasons); "Other" is always the last option and asks for a note */
 function reasonList(action){ var r=(IDV.reasons||{})[action==='notmatch'?'notmatch':'ignore']||[]; return r.filter(function(x){ return x && String(x).toLowerCase()!=='other'; }).concat(['Other']); }
 /* the submitted report's status chip, keyed by the banner tier */
@@ -1042,8 +1045,8 @@ function rowBadge(r){
   var st=photoState(r), o = r.review ? codeOutcome(r.review) : null;
   if(o==='pos') return _pill('Match','#1a8a3a','#E7F4EC');
   if(o==='neg') return _pill('Not a match','#D93025','#FDECEC');
-  if(o==='excluded') return _pill('Unverifiable','#5F5E5A','#EFEFEF');
-  if(st==='cant')    return _pill("Couldn’t compare",'#5F5E5A','#EFEFEF');
+  if(o==='excluded') return _pill('Can’t confirm','#5F5E5A','#EFEFEF');
+  if(st==='cant')    return _pill("Unverifiable",'#5F5E5A','#EFEFEF');
   if(st==='match')   return _pill('Match','#1a8a3a','#E7F4EC');
   if(st==='review')  return _pill('Needs review','#B7791F','#FBF1DE');
   if(st==='nomatch') return _pill('Not a match','#D93025','#FDECEC');
@@ -1073,7 +1076,7 @@ function reportSummary(rows){
   var matched = modelMatch + vouchPos;
   var unresolved = openReview;   // a Not a match is an accepted verdict (still drives the mismatch tier below), not a blocker
   var reviewedCount = vouchPos + vouchNeg;
-  var extras=[]; if(cant) extras.push(cant+" couldn’t be read"); if(ignored) extras.push(ignored+' set aside');
+  var extras=[]; if(cant) extras.push(cant+' unverifiable'); if(ignored) extras.push(ignored+' set aside');
   var extraNote = extras.length ? (' · '+extras.join(' · ')) : '';
   var base = {matched:matched, total:Y, cant:cant, ignored:ignored, unresolved:unresolved, reviewedCount:reviewedCount, vouchPos:vouchPos, notMatch:(vouchNeg+openNoMatch), removed:removedCount(rows)};
   function out(o){ for(var k in base) o[k]=base[k]; return o; }
@@ -1085,7 +1088,7 @@ function reportSummary(rows){
     var bits = [matched+' of '+Y+' comparable photos match'];
     if(openReview>0) bits.push(openReview+' need'+(openReview>1?'':'s')+' review');
     bits.push(m===1 ? "1 doesn’t match" : m+" don’t match");
-    return out({tier:'mismatch', color:'#D93025', bg:'#FDECEC', title:'Not verified', sub:bits.join(' · ')+extraNote, suggest:"Suggested: Unverifiable"});
+    return out({tier:'mismatch', color:'#D93025', bg:'#FDECEC', title:'Not verified', sub:bits.join(' · ')+extraNote, suggest:"Suggested: Can’t confirm"});
   }
   if(openReview>0){
     return out({tier:'review', color:'#B7791F', bg:'#FBF1DE', title:'Needs review', sub:matched+' of '+Y+' comparable photos match · '+openReview+' need'+(openReview>1?'':'s')+' a closer look'+extraNote, suggest:'Your call'});
@@ -1222,7 +1225,7 @@ function reasonCodes(i, r){
   if(r.review){
     var o = codeOutcome(r.review);
     var dot = o==='neg' ? '#D93025' : (o==='excluded' ? '#5F5E5A' : '#1a8a3a');
-    var lead = 'Reviewed: '+(r.review==='same' ? 'Match' : (r.review==='notmatch' ? 'Not a match' : 'Unverifiable'));
+    var lead = 'Reviewed: '+(r.review==='same' ? 'Match' : (r.review==='notmatch' ? 'Not a match' : 'Can’t confirm'));
     var tail = r.reasonLabel ? (' · '+r.reasonLabel) : '';
     out += '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid #E0E0E0;padding-top:12px">'+
       '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#747474"><span><b style="font-weight:600;color:#2A2A2A">'+h(lead)+'</b>'+h(tail)+'</span></span>'+
@@ -1234,7 +1237,7 @@ function reasonCodes(i, r){
   out += '<div style="font-size:13px;font-weight:600;color:#667085;margin-top:16px">Is this the same person?</div>';
   // all flagged rows (Needs review or Not a match) offer the same three verdicts, so the recruiter
   // can confirm a Not a match (not just disagree or set aside) - a confirmed Not a match drives the verdict.
-  var acts = [['same','Match','Same person'],['notmatch','Not a match','Different person'],['ignore','Unverifiable','Leave out of the result']];
+  var acts = [['same','Match','Same person'],['notmatch','Not a match','Different person'],['ignore','Can\'t confirm','Leave out of the result']];
   var ICONS = {
     same:   {col:'#1a8a3a', bg:'#E7F4EC', svg:'<path d="M5 12l5 5L20 7"/>'},
     notmatch:{col:'#D93025', bg:'#FDECEC', svg:'<path d="M7 7l10 10M17 7L7 17"/>'},
@@ -1253,7 +1256,7 @@ function reasonCodes(i, r){
   return out;
 }
 /* A matched row can be overridden. Show "Why this is a match", then a Change link that reveals the two
-   alternatives to Match: Not a match / Unverifiable (offering Match again would be redundant). */
+   alternatives to Match: Not a match / Can't confirm (offering Match again would be redundant). */
 function overrideCard(i, code, title, sub, col, bg, svg){
   var onclick = code==='same' ? ('resolveRow('+i+',\'same\')') : ('openReasonModal('+i+',\''+code+'\')');
   return '<button type="button" onclick="'+onclick+'" style="display:flex;align-items:center;gap:11px;text-align:left;border:1px solid #C6C6C6;background:#fff;border-radius:12px;padding:11px 12px;cursor:pointer;font-family:inherit">'+
@@ -1271,7 +1274,7 @@ function matchBand(r, right){
 function matchOverride(i, r){
   if(r.review){   // recruiter already overrode -> match band + the recorded verdict
     var o=codeOutcome(r.review), dot=o==='neg'?'#D93025':(o==='excluded'?'#5F5E5A':'#1a8a3a');
-    var lead='Reviewed: '+(r.review==='same'?'Match':(r.review==='notmatch'?'Not a match':'Unverifiable'));
+    var lead='Reviewed: '+(r.review==='same'?'Match':(r.review==='notmatch'?'Not a match':'Can’t confirm'));
     var tail=r.reasonLabel?(' · '+r.reasonLabel):'';
     return matchBand(r,'')+
       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;border-top:1px solid #E0E0E0;padding-top:12px">'+
@@ -1285,7 +1288,7 @@ function matchOverride(i, r){
       '<div style="font-size:13px;font-weight:600;color:#667085;margin-top:16px">Change the result</div>'+
       '<div class="rpt-acts" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px">'+
         overrideCard(i,'notmatch','Not a match','Different person','#D93025','#FDECEC','<path d="M7 7l10 10M17 7L7 17"/>')+
-        overrideCard(i,'ignore','Unverifiable','Leave out of the result','#5F5E5A','#EFEFEF','<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>')+
+        overrideCard(i,'ignore','Can\'t confirm','Leave out of the result','#5F5E5A','#EFEFEF','<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>')+
       '</div>';
   }
   // default: the match band with the Change link inside it, on the right
@@ -1302,11 +1305,11 @@ function notMatchBand(r, right){
   '</div>';
 }
 /* A "Not a match" row behaves like a Match: the AI verdict stands, collapsed with its reason; Change lets
-   the reviewer override to Match or Unverifiable. It does not require action and does not block submit. */
+   the reviewer override to Match or Can't confirm. It does not require action and does not block submit. */
 function nomatchOverride(i, r){
   if(r.review){   // reviewer already overrode -> band + the recorded verdict + Change
     var o=codeOutcome(r.review), dot=o==='neg'?'#D93025':(o==='excluded'?'#5F5E5A':'#1a8a3a');
-    var lead='Reviewed: '+(r.review==='same'?'Match':(r.review==='notmatch'?'Not a match':'Unverifiable'));
+    var lead='Reviewed: '+(r.review==='same'?'Match':(r.review==='notmatch'?'Not a match':'Can’t confirm'));
     var tail=r.reasonLabel?(' · '+r.reasonLabel):'';
     return notMatchBand(r,'')+
       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;border-top:1px solid #E0E0E0;padding-top:12px">'+
@@ -1315,12 +1318,12 @@ function nomatchOverride(i, r){
         (r.reasonNote?'<div style="flex-basis:100%;font-size:12px;color:#6E6E6E">“'+h(r.reasonNote)+'”</div>':'')+
       '</div>';
   }
-  if(state.overrideOpen && state.overrideOpen[i]){   // Change clicked -> band + override options (Match / Unverifiable)
+  if(state.overrideOpen && state.overrideOpen[i]){   // Change clicked -> band + override options (Match / Can't confirm)
     return notMatchBand(r,'')+
       '<div style="font-size:13px;font-weight:600;color:#667085;margin-top:16px">Change the result</div>'+
       '<div class="rpt-acts" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px">'+
         overrideCard(i,'same','Match','Same person','#1a8a3a','#E7F4EC','<path d="M5 12l5 5L20 7"/>')+
-        overrideCard(i,'ignore','Unverifiable','Leave out of the result','#5F5E5A','#EFEFEF','<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>')+
+        overrideCard(i,'ignore','Can\'t confirm','Leave out of the result','#5F5E5A','#EFEFEF','<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>')+
       '</div>';
   }
   // default: the not-match band with the Change link inside it, on the right
@@ -1332,15 +1335,15 @@ var REMOVED_PILL={t:'Removed',c:'#5F5E5A',bg:'#EFEFEF'};
 function aiVerdictLabel(r){
   if(isRemovedRow(r)) return REMOVED_PILL;
   var st=photoState(r);
-  return ({match:{t:'Match',c:'#1a8a3a',bg:'#E7F4EC'},review:{t:'Needs review',c:'#8a6414',bg:'#FBF1DE'},nomatch:{t:'Not a match',c:'#B42318',bg:'#FDECEC'},cant:{t:'Couldn’t compare',c:'#5F5E5A',bg:'#EFEFEF'}})[st] || {t:'Not compared yet',c:'#747474',bg:'#EFEFEF'};
+  return ({match:{t:'Match',c:'#1a8a3a',bg:'#E7F4EC'},review:{t:'Needs review',c:'#8a6414',bg:'#FBF1DE'},nomatch:{t:'Not a match',c:'#B42318',bg:'#FDECEC'},cant:{t:'Unverifiable',c:'#5F5E5A',bg:'#EFEFEF'}})[st] || {t:'Not compared yet',c:'#747474',bg:'#EFEFEF'};
 }
 function reviewedVerdictLabel(r){
   if(isRemovedRow(r)) return REMOVED_PILL;
   if(r.review==='same')     return {t:'Match',c:'#1a8a3a',bg:'#E7F4EC'};
   if(r.review==='notmatch') return {t:'Not a match',c:'#B42318',bg:'#FDECEC'};
-  if(r.review==='ignore')   return {t:'Unverifiable',c:'#5F5E5A',bg:'#EFEFEF'};
+  if(r.review==='ignore')   return {t:'Can’t confirm',c:'#5F5E5A',bg:'#EFEFEF'};
   var st=photoState(r);
-  if(st==='cant')  return {t:'Couldn’t compare',c:'#5F5E5A',bg:'#EFEFEF'};   // a system failure, not a reviewer's decision
+  if(st==='cant')  return {t:'Unverifiable',c:'#5F5E5A',bg:'#EFEFEF'};   // a system failure, not a reviewer's decision
   if(st==='match') return {t:'Match',c:'#1a8a3a',bg:'#E7F4EC'};       // agrees with the AI
   if(st==='nomatch') return {t:'Not a match',c:'#B42318',bg:'#FDECEC'}; // accepted AI verdict (no override)
   return {t:'Not compared yet',c:'#747474',bg:'#EFEFEF'};
@@ -1446,7 +1449,7 @@ function inWhen(c,w,v){
 }
 function todoBadge(){ return _pill('To verify','#5F5E5A','#ECEEF1'); }
 function pendingBadge(){ return _pill('Decision pending','#B7791F','#FBF1DE'); }
-function decisionBadge(dec){ return dec.action==='confirm' ? _pill('Confirmed','#1a8a3a','#E7F4EC') : _pill("Unverifiable",'#D93025','#FDECEC'); }
+function decisionBadge(dec){ return dec.action==='confirm' ? _pill('Confirmed','#1a8a3a','#E7F4EC') : _pill("Can’t confirm",'#D93025','#FDECEC'); }
 /* most recent check (history entry) for a candidate id, or null */
 function latestCheck(candId){ for(var i=state.history.length-1;i>=0;i--){ if(state.history[i].cand.id===candId) return {idx:i, hh:state.history[i]}; } return null; }
 /* worklist status badge: decision > verdict > to-verify */
@@ -1514,9 +1517,9 @@ function reportFooterText(v){
   var main = '<span style="font-weight:600;color:#2A2A2A">'+matched+' of '+total+' '+noun+' '+verb+'</span>';
   var det=[];
   if(v.unresolved===0 && v.vouchPos>0) det.push(v.vouchPos+' reviewed by you');   // only once nothing is left to review
-  if(v.ignored>0)   det.push(v.ignored+' unverifiable');
+  if(v.ignored>0)   det.push(v.ignored+' can’t confirm');
   if(v.notMatch>0)  det.push(v.notMatch+(v.notMatch===1?' doesn’t match':' don’t match'));
-  if(v.cant>0)      det.push(v.cant+' couldn’t compare');
+  if(v.cant>0)      det.push(v.cant+' unverifiable');
   if(v.unresolved>0) det.push(v.unresolved+(v.unresolved===1?' needs review':' need review'));
   if(v.removed>0)   det.push(v.removed+' removed');
   return main + (det.length ? '<span style="color:#5A6473"> · '+h(det.join(' · '))+'</span>' : '');
@@ -1597,7 +1600,7 @@ function reportCard(i, r, c){
     '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">'+chip+caret+'</div>'+
   '</div>';
   var body='';
-  if(isCant){ if(open) body='<div style="padding:0 16px 16px">'+comparePanes(r,seed,i,c)+reasonNote('cant','Couldn’t compare:', cantReason(r))+'</div>'; }   // open by default: the photos show why
+  if(isCant){ if(open) body='<div style="padding:0 16px 16px">'+comparePanes(r,seed,i,c)+reasonNote('cant','Unverifiable:', cantReason(r))+'</div>'; }   // open by default: the photos show why
   else if(open){ var panel = st==='review' ? reasonCodes(i,r) : (st==='nomatch' ? nomatchOverride(i,r) : matchOverride(i,r)); body='<div style="padding:0 16px 16px">'+comparePanes(r,seed,i,c)+panel+'</div>'; }
   return '<article id="rpt-round-'+i+'" style="'+V2CARD+';scroll-margin-top:12px'+(st==='review'?';border-color:#D9DFE8':'')+'">'+head+body+'</article>';
 }
@@ -1764,8 +1767,8 @@ function badgeInfo(r){
   var st=photoState(r), o=r.review?codeOutcome(r.review):null;
   if(o==='pos'||(o==null&&st==='match')) return {t:'Match',c:'#1a8a3a',bg:'#E7F4EC'};
   if(o==='neg'||(o==null&&st==='nomatch')) return {t:'Not a match',c:'#D93025',bg:'#FDECEC'};
-  if(o==='excluded') return {t:'Unverifiable',c:'#5F5E5A',bg:'#EFEFEF'};
-  if(st==='cant') return {t:'Couldn’t compare',c:'#5F5E5A',bg:'#EFEFEF'};
+  if(o==='excluded') return {t:'Can’t confirm',c:'#5F5E5A',bg:'#EFEFEF'};
+  if(st==='cant') return {t:'Unverifiable',c:'#5F5E5A',bg:'#EFEFEF'};
   if(st==='review') return {t:'Needs review',c:'#B7791F',bg:'#FBF1DE'};
   return {t:'Not compared yet',c:'#747474',bg:'#EFEFEF'};
 }
@@ -1779,7 +1782,7 @@ function amberNoteBox(text){ return '<div class="rpt-note amber">'+h(text)+'</di
 function completedRowNote(r, c){
   var o=r.review?codeOutcome(r.review):null, by=r.reviewedBy||(c.wl&&c.wl.by)||'A. Sharma';
   var why=r.reasonLabel||r.reason;
-  if(o==='excluded') return greyNoteBox('Reviewed by '+by+': Unverifiable.'+(why?(' Reason: '+why):''));
+  if(o==='excluded') return greyNoteBox('Reviewed by '+by+': Can’t confirm.'+(why?(' Reason: '+why):''));
   if(o==='neg')      return greyNoteBox('Reviewed by '+by+': Not a match.'+(why?(' Reason: '+why):''));
   if(o==='pos')      return greyNoteBox('Reviewed by '+by+': Match.');
   return '';
@@ -1795,7 +1798,7 @@ function completedCard(i, r, c, stale){
     '<div class="rpt-cardright">'+resultBadge(r)+caret+'</div>'+
   '</div>';
   var body='';
-  if(isCant){ if(open) body='<div class="rpt-cardbody">'+comparePanes(r,seed,i,c)+reasonNote('cant','Couldn’t compare:', cantReason(r))+'</div>'; }
+  if(isCant){ if(open) body='<div class="rpt-cardbody">'+comparePanes(r,seed,i,c)+reasonNote('cant','Unverifiable:', cantReason(r))+'</div>'; }
   else if(open){
     var note=changed ? amberNoteBox('This is the photo compared on '+submitShort(state.decision)+'. The new one hasn’t been compared yet.') : completedRowNote(r,c);
     body='<div class="rpt-cardbody">'+comparePanes(r,seed,i,c)+note+'</div>';   // same captions as the review screen
@@ -1815,10 +1818,10 @@ function completedReport(s, c){
   var vcol=inconc?'#667085':(confirmed?'#1a8a3a':'#D93025');
   var vico=inconc?'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.1"/>':(confirmed?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M7 7l10 10M17 7L7 17"/>');
   var verdictWord=inconc?'Inconclusive':(confirmed?'Match':'Not a match');
-  var verdictNote=inconc?(reportSummary(rows).cant>0?'No photo could be compared.':'Every photo was marked Unverifiable.'):'';
+  var verdictNote=inconc?(reportSummary(rows).cant>0?'No photo could be compared.':'Every photo was marked Can’t confirm.'):'';
   var verdictText=stale
     ? ((inconc?'Inconclusive':(confirmed?'Match':'Not a match'))+' on '+submitShort(dec)+', before the '+(staleList(c).length>1?'photos':'photo')+' changed')
-    : (inconc?(reportSummary(rows).cant>0?'Inconclusive: no photo could be compared':'Inconclusive: every photo was marked Unverifiable'):(confirmed?'Match':'Not a match'));
+    : (inconc?(reportSummary(rows).cant>0?'Inconclusive: no photo could be compared':'Inconclusive: every photo was marked Can’t confirm'):(confirmed?'Match':'Not a match'));
 
   var html='<div class="rh-card" style="padding:0;overflow:hidden">';
   if(stale){
@@ -1989,7 +1992,7 @@ function wlStatus(c){
 function isCompleted(c){ var st=wlStatus(c); return st==='verified'||st==='notverified'||st==='needsreview'; }
 /* Completed-tab display status - the outcome of a finished review (submit is hard-gated on a verdict
    for every flagged comparison, so there is no "incomplete" state):
-   notmatch = a confirmed different person (mismatch); inconclusive = ≥1 "Unverifiable" (no mismatch);
+   notmatch = a confirmed different person (mismatch); inconclusive = ≥1 "Can't confirm" (no mismatch);
    match = every comparison confirmed the same person. Derived from the submitted rows, else the seed. */
 function completedStatus(c){
   var lc=latestCheck(c.id);
@@ -2724,11 +2727,11 @@ function render(){
     '</div></div>';
   }
 
-  /* REASON POPUP - Not a match / Unverifiable (set aside) */
+  /* REASON POPUP - Not a match / Can't confirm (set aside) */
   if(s.rmodal){
     var rm = s.rmodal;
     var rmReasons = reasonList(rm.action);
-    var rmTitle = rm.action==='notmatch' ? 'Mark as not a match' : 'Mark as unverifiable';
+    var rmTitle = rm.action==='notmatch' ? 'Mark as not a match' : 'Can’t confirm this photo';
     html += '<div class="rh-scrim" onclick="scrimReason(event)"><div class="rh-dialog" style="width:560px">'+
       '<header><h2>'+rmTitle+'</h2><button class="x" onclick="cancelReason()"><svg viewBox="25 25 22 22" width="16" height="16" fill="currentColor"><path d="M30.4 43L29 41.6L34.6 36L29 30.4L30.4 29L36 34.6L41.6 29L43 30.4L37.4 36L43 41.6L41.6 43L36 37.4L30.4 43Z"></path></svg></button></header>'+
       '<div class="dbody">'+
@@ -2974,7 +2977,7 @@ function confirmSubmit(){
 function reopenReport(){ if(state.entry) state.entry.decision = null; setState({decision:null}); }
 /* record a human action on a review / no-match row. Non-binding on the AI score; both the AI
    tag and the human action are kept for audit. "Same person" applies immediately (and toggles
-   off); "Not a match" / "Unverifiable" capture a reason in a popup first. */
+   off); "Not a match" / "Can't confirm" capture a reason in a popup first. */
 function resolveRow(i, code){
   var rows = state.rows.slice(), cur = rows[i];
   var next = (cur.review===code) ? null : code;
@@ -3345,7 +3348,7 @@ function synthCompletedEntry(c){
     else { r.score = Math.max((p.score||90), 90); r.samePerson=true; }                                        // a clear match
     return r;
   });
-  if(kind==='inconclusive'){ // recruiter set one comparison aside as "Unverifiable"; the rest matched
+  if(kind==='inconclusive'){ // recruiter set one comparison aside as "Can't confirm"; the rest matched
     for(var i=0;i<rows.length;i++){ if(rows[i].status==='done' && rows[i].src!=='document'){ rows[i].review='ignore'; rows[i].reviewedBy=(c.wl&&c.wl.by)||'A. Sharma'; if(c.wl&&c.wl.setAsideReason) rows[i].reason=c.wl.setAsideReason; break; } }
   }
   var v = reportSummary(rows);

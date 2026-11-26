@@ -2084,3 +2084,13 @@ Tests: 347 pass.
   the photo card pills; the amber banner and the "Updated" tag say what changed.
 
 Tests: 348 pass.
+
+### Labels and the candidate header (26 Nov 2026, later)
+- **Rename corrected:** the reviewer's choice stays **Can't confirm** (as before 22eb92d), on the check page and in
+  the admin Review reasons. It's the engine's **Couldn't compare** (no face found) that becomes **Unverifiable**:
+  the pill, the Overall status list, the AI suggestion column, the card note ("Unverifiable: No face detected in
+  the photo.") and the counts ("1 unverifiable"). Stored states (`cant` / `ignore`) are unchanged.
+- **Header inside a candidate:** "← Verify Rahul Deshmukh" (RH PageHeader pattern: task + person); the tab title
+  follows (`pageTitle()`). The worklist keeps "Onboarding impersonation check".
+
+Tests: 349 pass.
