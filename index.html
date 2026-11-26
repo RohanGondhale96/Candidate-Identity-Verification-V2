@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Verify identity</title>
+<title>Onboarding impersonation check</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -381,7 +381,8 @@
   .wl-row{display:flex;align-items:center;gap:13px;padding:13px 16px;cursor:pointer}
   .wl-grow{flex:1;min-width:0}
   .wl-pills{display:inline-flex;gap:6px;flex-shrink:0}
-  .wl-when{font-size:12.5px;color:#5A6473;white-space:nowrap;flex-shrink:0}
+  .wl-when{font-size:12.5px;color:#667085;white-space:nowrap;flex-shrink:0}   /* same as the RHID line */
+  .wl-sub{margin-top:4px}   /* 4px between the name line and the RHID line */
   .rh-cam-box{position:relative;aspect-ratio:16/9;background:#11151C;border-radius:8px;overflow:hidden}
   .rh-cam-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
   .rh-cam-oval{position:absolute;left:50%;top:50%;width:34%;height:78%;transform:translate(-50%,-52%);border:2px dashed rgba(255,255,255,.8);border-radius:50%;pointer-events:none}
@@ -520,6 +521,37 @@
     .pd-hr-right{text-align:right;font-size:10px;color:#555;line-height:1.5}
     .pd-rule{border-bottom:1.5px solid #1A1A1A;margin:8px 0 14px}
   }
+
+  /* header actions as icons; the name shows in a tooltip on hover and keyboard focus */
+  .wl-hact{width:38px;padding:0;justify-content:center;position:relative}
+  .wl-hact .lbl{display:none}
+  .tip{position:relative}
+  .tip::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;background:#2A2A2A;color:#fff;font-size:12px;font-weight:400;line-height:1.4;padding:6px 10px;border-radius:4px;white-space:nowrap;z-index:70;pointer-events:none;opacity:0;transition:opacity .12s}
+  .tip.left::after{left:0;right:auto}
+  .tip:hover::after,.tip:focus-visible::after{opacity:1}
+
+  /* export dialog: joining-date range */
+  .ex-rads{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .ex-rads .rh-radio{font-weight:400;font-size:15px;padding:9px 12px}
+  .ex-rads .rh-radio .sub{margin-left:auto;font-size:13px;color:#747474}
+  .ex-dates{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+  .ex-dates label{display:block;font-size:14px;color:#555;margin-bottom:2px}
+  .ex-dates input{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #A5A5A5;padding:6px 0;font-family:inherit;font-size:15px;color:#2A2A2A;background:none;outline:0}
+  .ex-dates input:focus{border-bottom:2px solid var(--rh-primary);padding-bottom:5px}
+  .ex-err{color:#F44336;font-size:12px;margin-top:6px}
+
+  .wlf-seg.open,.wlf-seg.set{color:#2A2A2A}
+  .wlf-menu .sep{height:1px;background:#EEF1F5;margin:4px 6px}
+
+  /* the dot separator: a 4px round dot in the text colour, softened (the character stays for screen readers) */
+  .dot-sep{display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle;position:relative;top:-1px;margin:0 3px;font-size:0;line-height:0;overflow:hidden}
+
+  .rh-totop{position:fixed;right:24px;bottom:24px;width:44px;height:44px;border-radius:50%;border:1px solid #DCE2EB;background:#fff;color:#2A2A2A;box-shadow:0 4px 14px rgba(20,30,50,.16);display:grid;place-items:center;cursor:pointer;z-index:45;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .15s,transform .15s}
+  .rh-totop.show{opacity:1;transform:none;pointer-events:auto}
+  .rh-totop:hover{background:#F7F8FA}
+  .rh-totop:focus-visible{outline:2px solid #0076FB;outline-offset:2px}
+  .rh-totop svg{width:18px;height:18px}
+  @media (prefers-reduced-motion:reduce){ .rh-totop{transition:none} }
 </style>
 </head>
 <body>
@@ -583,7 +615,7 @@ var state = {
   /* worklist */
   filter:'all', dateRange:'all', wlSort:'overdue', mineOnly:true, page:1, perPage:10, wlShown:20, wlTab:'active',
   wlView:'pending', wlWhen:'all', wlStages:[], wlJoin:[], dateFrom:'', dateTo:'',
-  dismissed:{}, wlMenu:null, wlConfirmAll:false, dateModal:null, notJoinModal:null,
+  dismissed:{}, wlMenu:null, wlConfirmAll:false, dateModal:null, notJoinModal:null, exportOpen:false, exRange:'30', exFrom:'', exTo:'', exErr:'',
   activityOpen:false, reverifyOpen:false
 };
 
@@ -795,6 +827,17 @@ function doShare(){
 /* ---------- render ---------- */
 function chevron(rot){ return '<svg viewBox="25 25 22 22" width="18" height="18" fill="#747474" style="flex-shrink:0;transform:rotate('+rot+');transition:transform .18s ease"><path d="M31.41 33L36 37.58L40.59 33L42 34.41L36 40.41L30 34.41L31.41 33Z"></path></svg>'; }
 function searchIcon(sz){ sz=sz||18; return '<svg viewBox="25 25 22 22" width="'+sz+'" height="'+sz+'" fill="#747474"><path d="M39.4351 38.0629H38.7124L38.4563 37.8159C39.3528 36.773 39.8925 35.4191 39.8925 33.9463C39.8925 30.6621 37.2304 28 33.9463 28C30.6621 28 28 30.6621 28 33.9463C28 37.2304 30.6621 39.8925 33.9463 39.8925C35.4191 39.8925 36.773 39.3528 37.8159 38.4563L38.0629 38.7124V39.4351L42.6369 44L44 42.6369L39.4351 38.0629ZM33.9463 38.0629C31.6684 38.0629 29.8296 36.2241 29.8296 33.9463C29.8296 31.6684 31.6684 29.8296 33.9463 29.8296C36.2241 29.8296 38.0629 31.6684 38.0629 33.9463C38.0629 36.2241 36.2241 38.0629 33.9463 38.0629Z"></path></svg>'; }
+/* draw every on-screen "·" separator as a bigger round dot (text nodes only; inputs and attributes are left alone) */
+function bigDots(root){
+  if(!root || !document.createTreeWalker) return;
+  var w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list=[], n;
+  while((n=w.nextNode())){ if(n.nodeValue.indexOf('·')>=0 && n.parentNode && !/^(TEXTAREA|SCRIPT|STYLE|OPTION)$/.test(n.parentNode.nodeName) && !(n.parentNode.classList&&n.parentNode.classList.contains('dot-sep'))) list.push(n); }
+  list.forEach(function(t){
+    var parts=t.nodeValue.split('·'), f=document.createDocumentFragment();
+    parts.forEach(function(x,i){ if(i){ var d=document.createElement('span'); d.className='dot-sep'; d.textContent='·'; f.appendChild(d); } if(x) f.appendChild(document.createTextNode(x)); });
+    t.parentNode.replaceChild(f, t);
+  });
+}
 function avatar(name,size){ return '<span class="rh-avatar" style="width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*0.36)+'px">'+h(initials(name))+'</span>'; }
 /* worklist avatar: the candidate's own photo when one is on file, else initials */
 function candAvatar(c,size){
@@ -825,7 +868,7 @@ function pageheader(){
   // Activity (audit) icon now lives on the candidate card (top-right), not in the page header.
   return '<div class="rh-ph">'+
     back+
-    '<div><h1>Verify identity</h1></div>'+
+    '<div><h1>Onboarding impersonation check</h1></div>'+
     (state.cand ? '' : '<div class="rh-ph-acts">'+wlHeadActions()+'</div>')+
   '</div>';
 }
@@ -923,7 +966,7 @@ function aiReason(r){
 function aiStateLabel(r){ var st=photoState(r); return st==='cant'?"Couldn’t compare":(st==='nomatch'?'Not a match':(st==='review'?'Needs review':'Match')); }
 
 /* the human's action on a flagged row (structured, non-binding on the number) */
-var ACTIONS = { same:'Same person', notmatch:'Not a match', ignore:'Can\'t confirm' };
+var ACTIONS = { same:'Same person', notmatch:'Not a match', ignore:'Unverifiable' };
 /* reasons come from the admin (Review reasons); "Other" is always the last option and asks for a note */
 function reasonList(action){ var r=(IDV.reasons||{})[action==='notmatch'?'notmatch':'ignore']||[]; return r.filter(function(x){ return x && String(x).toLowerCase()!=='other'; }).concat(['Other']); }
 /* the submitted report's status chip, keyed by the banner tier */
@@ -999,7 +1042,7 @@ function rowBadge(r){
   var st=photoState(r), o = r.review ? codeOutcome(r.review) : null;
   if(o==='pos') return _pill('Match','#1a8a3a','#E7F4EC');
   if(o==='neg') return _pill('Not a match','#D93025','#FDECEC');
-  if(o==='excluded') return _pill('Can’t confirm','#5F5E5A','#EFEFEF');
+  if(o==='excluded') return _pill('Unverifiable','#5F5E5A','#EFEFEF');
   if(st==='cant')    return _pill("Couldn’t compare",'#5F5E5A','#EFEFEF');
   if(st==='match')   return _pill('Match','#1a8a3a','#E7F4EC');
   if(st==='review')  return _pill('Needs review','#B7791F','#FBF1DE');
@@ -1042,7 +1085,7 @@ function reportSummary(rows){
     var bits = [matched+' of '+Y+' comparable photos match'];
     if(openReview>0) bits.push(openReview+' need'+(openReview>1?'':'s')+' review');
     bits.push(m===1 ? "1 doesn’t match" : m+" don’t match");
-    return out({tier:'mismatch', color:'#D93025', bg:'#FDECEC', title:'Not verified', sub:bits.join(' · ')+extraNote, suggest:"Suggested: Can’t confirm"});
+    return out({tier:'mismatch', color:'#D93025', bg:'#FDECEC', title:'Not verified', sub:bits.join(' · ')+extraNote, suggest:"Suggested: Unverifiable"});
   }
   if(openReview>0){
     return out({tier:'review', color:'#B7791F', bg:'#FBF1DE', title:'Needs review', sub:matched+' of '+Y+' comparable photos match · '+openReview+' need'+(openReview>1?'':'s')+' a closer look'+extraNote, suggest:'Your call'});
@@ -1179,7 +1222,7 @@ function reasonCodes(i, r){
   if(r.review){
     var o = codeOutcome(r.review);
     var dot = o==='neg' ? '#D93025' : (o==='excluded' ? '#5F5E5A' : '#1a8a3a');
-    var lead = 'Reviewed: '+(r.review==='same' ? 'Match' : (r.review==='notmatch' ? 'Not a match' : 'Can’t confirm'));
+    var lead = 'Reviewed: '+(r.review==='same' ? 'Match' : (r.review==='notmatch' ? 'Not a match' : 'Unverifiable'));
     var tail = r.reasonLabel ? (' · '+r.reasonLabel) : '';
     out += '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid #E0E0E0;padding-top:12px">'+
       '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#747474"><span style="width:8px;height:8px;border-radius:50%;background:'+dot+';flex-shrink:0"></span><span><b style="font-weight:600;color:#2A2A2A">'+h(lead)+'</b>'+h(tail)+'</span></span>'+
@@ -1191,7 +1234,7 @@ function reasonCodes(i, r){
   out += '<div style="font-size:13px;font-weight:600;color:#667085;margin-top:16px">Is this the same person?</div>';
   // all flagged rows (Needs review or Not a match) offer the same three verdicts, so the recruiter
   // can confirm a Not a match (not just disagree or set aside) - a confirmed Not a match drives the verdict.
-  var acts = [['same','Match','Same person'],['notmatch','Not a match','Different person'],['ignore','Can\'t confirm','Leave out of the result']];
+  var acts = [['same','Match','Same person'],['notmatch','Not a match','Different person'],['ignore','Unverifiable','Leave out of the result']];
   var ICONS = {
     same:   {col:'#1a8a3a', bg:'#E7F4EC', svg:'<path d="M5 12l5 5L20 7"/>'},
     notmatch:{col:'#D93025', bg:'#FDECEC', svg:'<path d="M7 7l10 10M17 7L7 17"/>'},
@@ -1210,7 +1253,7 @@ function reasonCodes(i, r){
   return out;
 }
 /* A matched row can be overridden. Show "Why this is a match", then a Change link that reveals the two
-   alternatives to Match: Not a match / Can't confirm (offering Match again would be redundant). */
+   alternatives to Match: Not a match / Unverifiable (offering Match again would be redundant). */
 function overrideCard(i, code, title, sub, col, bg, svg){
   var onclick = code==='same' ? ('resolveRow('+i+',\'same\')') : ('openReasonModal('+i+',\''+code+'\')');
   return '<button type="button" onclick="'+onclick+'" style="display:flex;align-items:center;gap:11px;text-align:left;border:1px solid #C6C6C6;background:#fff;border-radius:12px;padding:11px 12px;cursor:pointer;font-family:inherit">'+
@@ -1228,7 +1271,7 @@ function matchBand(r, right){
 function matchOverride(i, r){
   if(r.review){   // recruiter already overrode -> match band + the recorded verdict
     var o=codeOutcome(r.review), dot=o==='neg'?'#D93025':(o==='excluded'?'#5F5E5A':'#1a8a3a');
-    var lead='Reviewed: '+(r.review==='same'?'Match':(r.review==='notmatch'?'Not a match':'Can’t confirm'));
+    var lead='Reviewed: '+(r.review==='same'?'Match':(r.review==='notmatch'?'Not a match':'Unverifiable'));
     var tail=r.reasonLabel?(' · '+r.reasonLabel):'';
     return matchBand(r,'')+
       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;border-top:1px solid #E0E0E0;padding-top:12px">'+
@@ -1242,7 +1285,7 @@ function matchOverride(i, r){
       '<div style="font-size:13px;font-weight:600;color:#667085;margin-top:16px">Change the result</div>'+
       '<div class="rpt-acts" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px">'+
         overrideCard(i,'notmatch','Not a match','Different person','#D93025','#FDECEC','<path d="M7 7l10 10M17 7L7 17"/>')+
-        overrideCard(i,'ignore','Can\'t confirm','Leave out of the result','#5F5E5A','#EFEFEF','<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>')+
+        overrideCard(i,'ignore','Unverifiable','Leave out of the result','#5F5E5A','#EFEFEF','<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>')+
       '</div>';
   }
   // default: the match band with the Change link inside it, on the right
@@ -1259,11 +1302,11 @@ function notMatchBand(r, right){
   '</div>';
 }
 /* A "Not a match" row behaves like a Match: the AI verdict stands, collapsed with its reason; Change lets
-   the reviewer override to Match or Can't confirm. It does not require action and does not block submit. */
+   the reviewer override to Match or Unverifiable. It does not require action and does not block submit. */
 function nomatchOverride(i, r){
   if(r.review){   // reviewer already overrode -> band + the recorded verdict + Change
     var o=codeOutcome(r.review), dot=o==='neg'?'#D93025':(o==='excluded'?'#5F5E5A':'#1a8a3a');
-    var lead='Reviewed: '+(r.review==='same'?'Match':(r.review==='notmatch'?'Not a match':'Can’t confirm'));
+    var lead='Reviewed: '+(r.review==='same'?'Match':(r.review==='notmatch'?'Not a match':'Unverifiable'));
     var tail=r.reasonLabel?(' · '+r.reasonLabel):'';
     return notMatchBand(r,'')+
       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;border-top:1px solid #E0E0E0;padding-top:12px">'+
@@ -1272,12 +1315,12 @@ function nomatchOverride(i, r){
         (r.reasonNote?'<div style="flex-basis:100%;font-size:12px;color:#6E6E6E">“'+h(r.reasonNote)+'”</div>':'')+
       '</div>';
   }
-  if(state.overrideOpen && state.overrideOpen[i]){   // Change clicked -> band + override options (Match / Can't confirm)
+  if(state.overrideOpen && state.overrideOpen[i]){   // Change clicked -> band + override options (Match / Unverifiable)
     return notMatchBand(r,'')+
       '<div style="font-size:13px;font-weight:600;color:#667085;margin-top:16px">Change the result</div>'+
       '<div class="rpt-acts" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px">'+
         overrideCard(i,'same','Match','Same person','#1a8a3a','#E7F4EC','<path d="M5 12l5 5L20 7"/>')+
-        overrideCard(i,'ignore','Can\'t confirm','Leave out of the result','#5F5E5A','#EFEFEF','<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>')+
+        overrideCard(i,'ignore','Unverifiable','Leave out of the result','#5F5E5A','#EFEFEF','<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>')+
       '</div>';
   }
   // default: the not-match band with the Change link inside it, on the right
@@ -1295,7 +1338,7 @@ function reviewedVerdictLabel(r){
   if(isRemovedRow(r)) return REMOVED_PILL;
   if(r.review==='same')     return {t:'Match',c:'#1a8a3a',bg:'#E7F4EC'};
   if(r.review==='notmatch') return {t:'Not a match',c:'#B42318',bg:'#FDECEC'};
-  if(r.review==='ignore')   return {t:'Can’t confirm',c:'#5F5E5A',bg:'#EFEFEF'};
+  if(r.review==='ignore')   return {t:'Unverifiable',c:'#5F5E5A',bg:'#EFEFEF'};
   var st=photoState(r);
   if(st==='cant')  return {t:'Couldn’t compare',c:'#5F5E5A',bg:'#EFEFEF'};   // a system failure, not a reviewer's decision
   if(st==='match') return {t:'Match',c:'#1a8a3a',bg:'#E7F4EC'};       // agrees with the AI
@@ -1326,9 +1369,9 @@ function verdictBadge(rows){
   var v = overallVerdict(rows);
   var txt = v.total ? (v.label+' · '+v.matched+'/'+v.total) : v.label;
   return '<span style="display:inline-flex;align-items:center;gap:6px;background:'+v.bg+';color:'+v.color+';border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;flex-shrink:0;white-space:nowrap">'+
-    '<span style="width:6px;height:6px;border-radius:50%;background:'+v.color+';flex-shrink:0"></span>'+h(txt)+'</span>';
+    h(txt)+'</span>';
 }
-function _pill(txt,color,bg){ return '<span style="display:inline-flex;align-items:center;gap:6px;background:'+bg+';color:'+color+';border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;flex-shrink:0;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:'+color+';flex-shrink:0"></span>'+h(txt)+'</span>'; }
+function _pill(txt,color,bg){ return '<span style="display:inline-flex;align-items:center;background:'+bg+';color:'+color+';border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;flex-shrink:0;white-space:nowrap">'+h(txt)+'</span>'; }   // no dot: the pill and its text are enough
 /* worklist row pill without the leading dot (status + modifier show as separate pills) */
 function pill2(txt,color,bg){ return '<span style="background:'+bg+';color:'+color+';border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;white-space:nowrap">'+h(txt)+'</span>'; }
 /* the row status pills: base status + a modifier (Delayed) / outcome (Match / Not a match) */
@@ -1342,18 +1385,18 @@ var WL_SEG={g:'#12B76A',b:'#0076FB',l:'#BFD7F7',n:'#E5E7EB',a:'#F59E0B'};
    segment would never fill. Completed rows show no bar, only the status and the result. */
 function stageInfo(c){
   if(isCompleted(c)) return {label:'Check completed',col:'#2A2A2A',segs:''};   // the worklist can't know a report is out of date (checked on open)
+  if(wlStatus(c)!=='inreview' && !comparePhotos(c).length) return {label:'No photos to compare',col:'#8A93A3',segs:''};
   if(isFuture(c) && wlStatus(c)!=='inreview') return {label:'Ready to check',col:'#2A2A2A',segs:'bn'};
   if(wlStatus(c)==='inreview') return {label:'Check in progress',col:'#2A2A2A',segs:'bb'};
   return {label:'Ready to check',col:'#2A2A2A',segs:'bn'};
 }
 /* One Filter on To verify: tick boxes in two groups. Ticks within a group add up (OR),
    the two groups narrow each other (AND). Nothing ticked = everyone. */
-var WL_STAGES=[['notjoined','Not joined yet'],['ready','Ready to check'],['inprogress','Check in progress']];
+var WL_STAGES=[['notjoined','Not joined yet'],['ready','Ready to check'],['inprogress','Check in progress'],['nophotos','No photos to compare']];
 var WL_JOIN=[['today','Today'],['delayed','Delayed']];
-function stageKey(c){ var l=stageInfo(c).label; return (isFuture(c) && wlStatus(c)!=='inreview')?'notjoined':(l==='Check in progress'?'inprogress':'ready'); }
+function stageKey(c){ var l=stageInfo(c).label; return l==='No photos to compare'?'nophotos':(l==='Check in progress'?'inprogress':'ready'); }   // future joiners count as Ready to check
 function inPendingFilter(c,stages,join){
   if(stages && stages.length && stages.indexOf(stageKey(c))<0) return false;
-  if(join && join.length && !join.some(function(j){ return inWhen(c,j,'pending'); })) return false;
   return true;
 }
 /* Completed rows: the outcome sits after the stage ("Check completed · Match"); an out-of-date
@@ -1368,6 +1411,7 @@ function stageOutcome(c){
 }
 function stageBar(c){
   var st=stageInfo(c), out=stageOutcome(c);
+  if(out) return '<span class="wl-stage" style="width:auto;align-items:flex-end;text-align:right"><span class="wl-stage-l">'+out+'</span></span>';   // no "Check completed ·": the tab already says so
   return '<span class="wl-stage'+(out?' wide':'')+'"><span class="wl-stage-l" style="color:'+st.col+'">'+h(st.label)+(out?'<span class="wl-stage-dot" aria-hidden="true">&middot;</span>'+out:'')+'</span>'+(st.segs?'<span class="wl-stage-bar" aria-hidden="true">'+
     st.segs.split('').map(function(k){ return '<i style="background:'+WL_SEG[k]+'"></i>'; }).join('')+'</span>':'')+'</span>';
 }
@@ -1402,7 +1446,7 @@ function inWhen(c,w,v){
 }
 function todoBadge(){ return _pill('To verify','#5F5E5A','#ECEEF1'); }
 function pendingBadge(){ return _pill('Decision pending','#B7791F','#FBF1DE'); }
-function decisionBadge(dec){ return dec.action==='confirm' ? _pill('Confirmed','#1a8a3a','#E7F4EC') : _pill("Can’t confirm",'#D93025','#FDECEC'); }
+function decisionBadge(dec){ return dec.action==='confirm' ? _pill('Confirmed','#1a8a3a','#E7F4EC') : _pill("Unverifiable",'#D93025','#FDECEC'); }
 /* most recent check (history entry) for a candidate id, or null */
 function latestCheck(candId){ for(var i=state.history.length-1;i>=0;i--){ if(state.history[i].cand.id===candId) return {idx:i, hh:state.history[i]}; } return null; }
 /* worklist status badge: decision > verdict > to-verify */
@@ -1471,7 +1515,7 @@ function reportFooterText(v){
   var main = '<span style="font-weight:600;color:#2A2A2A">'+matched+' of '+total+' '+noun+' '+verb+'</span>';
   var det=[];
   if(v.unresolved===0 && v.vouchPos>0) det.push(v.vouchPos+' reviewed by you');   // only once nothing is left to review
-  if(v.ignored>0)   det.push(v.ignored+' can’t confirm');
+  if(v.ignored>0)   det.push(v.ignored+' unverifiable');
   if(v.notMatch>0)  det.push(v.notMatch+(v.notMatch===1?' doesn’t match':' don’t match'));
   if(v.cant>0)      det.push(v.cant+' couldn’t compare');
   if(v.unresolved>0) det.push(v.unresolved+(v.unresolved===1?' needs review':' need review'));
@@ -1637,7 +1681,7 @@ function reportFeed(s, c){
       '<span style="width:30px;height:30px;border-radius:50%;background:#EFEFEF;display:grid;place-items:center;flex-shrink:0"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#5F5E5A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>'+
       '<div style="flex:1;min-width:180px"><div style="font-size:14px;font-weight:600;color:#2A2A2A">Report submitted</div>'+
         '<div style="font-size:12px;color:#747474;word-break:break-word">by '+h(dec.by)+' · '+h(dec.at)+(dec.unreviewed>0?(' · '+dec.unreviewed+' unreviewed'):'')+(dec.note?' · “'+h(dec.note)+'”':'')+'</div></div>'+
-      '<span style="display:inline-flex;align-items:center;gap:6px;background:'+sm.bg+';color:'+sm.c+';border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:'+sm.c+';flex-shrink:0"></span>'+sm.t+'</span>'+
+      '<span style="display:inline-flex;align-items:center;gap:6px;background:'+sm.bg+';color:'+sm.c+';border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap">'+sm.t+'</span>'+
       (s.viewingHistory?'':'<button type="button" onclick="reopenReport()" style="border:0;background:none;padding:4px 2px;color:#0076FB;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;flex-shrink:0">Reopen</button>')+
     '</div>';
   } else {
@@ -1722,7 +1766,7 @@ function badgeInfo(r){
   var st=photoState(r), o=r.review?codeOutcome(r.review):null;
   if(o==='pos'||(o==null&&st==='match')) return {t:'Match',c:'#1a8a3a',bg:'#E7F4EC'};
   if(o==='neg'||(o==null&&st==='nomatch')) return {t:'Not a match',c:'#D93025',bg:'#FDECEC'};
-  if(o==='excluded') return {t:'Can’t confirm',c:'#5F5E5A',bg:'#EFEFEF'};
+  if(o==='excluded') return {t:'Unverifiable',c:'#5F5E5A',bg:'#EFEFEF'};
   if(st==='cant') return {t:'Couldn’t compare',c:'#5F5E5A',bg:'#EFEFEF'};
   if(st==='review') return {t:'Needs review',c:'#B7791F',bg:'#FBF1DE'};
   return {t:'Not compared yet',c:'#747474',bg:'#EFEFEF'};
@@ -1735,7 +1779,7 @@ function amberNoteBox(text){ return '<div class="rpt-note amber">'+h(text)+'</di
 function completedRowNote(r, c){
   var o=r.review?codeOutcome(r.review):null, by=r.reviewedBy||(c.wl&&c.wl.by)||'A. Sharma';
   var why=r.reasonLabel||r.reason;
-  if(o==='excluded') return greyNoteBox('Reviewed by '+by+': Can’t confirm.'+(why?(' Reason: '+why):''));
+  if(o==='excluded') return greyNoteBox('Reviewed by '+by+': Unverifiable.'+(why?(' Reason: '+why):''));
   if(o==='neg')      return greyNoteBox('Reviewed by '+by+': Not a match.'+(why?(' Reason: '+why):''));
   if(o==='pos')      return greyNoteBox('Reviewed by '+by+': Match.');
   return '';
@@ -1771,10 +1815,10 @@ function completedReport(s, c){
   var vcol=(stale||inconc)?'#667085':(confirmed?'#1a8a3a':'#D93025');
   var vico=inconc?'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.1"/>':(confirmed?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M7 7l10 10M17 7L7 17"/>');
   var verdictWord=inconc?'Inconclusive':(confirmed?'Match':'Not a match');
-  var verdictNote=inconc?(reportSummary(rows).cant>0?'No photo could be compared.':'Every photo was marked Can’t confirm.'):'';
+  var verdictNote=inconc?(reportSummary(rows).cant>0?'No photo could be compared.':'Every photo was marked Unverifiable.'):'';
   var verdictText=stale
     ? ((inconc?'Inconclusive':(confirmed?'Match':'Not a match'))+' on '+submitShort(dec)+', before the '+(staleList(c).length>1?'photos':'photo')+' changed')
-    : (inconc?(reportSummary(rows).cant>0?'Inconclusive: no photo could be compared':'Inconclusive: every photo was marked Can’t confirm'):(confirmed?'Match':'Not a match'));
+    : (inconc?(reportSummary(rows).cant>0?'Inconclusive: no photo could be compared':'Inconclusive: every photo was marked Unverifiable'):(confirmed?'Match':'Not a match'));
 
   var html='<div class="rh-card" style="padding:0;overflow:hidden">';
   if(stale){
@@ -1945,7 +1989,7 @@ function wlStatus(c){
 function isCompleted(c){ var st=wlStatus(c); return st==='verified'||st==='notverified'||st==='needsreview'; }
 /* Completed-tab display status - the outcome of a finished review (submit is hard-gated on a verdict
    for every flagged comparison, so there is no "incomplete" state):
-   notmatch = a confirmed different person (mismatch); inconclusive = ≥1 "Can't confirm" (no mismatch);
+   notmatch = a confirmed different person (mismatch); inconclusive = ≥1 "Unverifiable" (no mismatch);
    match = every comparison confirmed the same person. Derived from the submitted rows, else the seed. */
 function completedStatus(c){
   var lc=latestCheck(c.id);
@@ -2052,8 +2096,40 @@ function setWlWhen(w){ setState({wlWhen:w, page:1, wlShown:WL_PAGE, wlMenu:null}
 /* F1: export the currently-filtered worklist to Excel. Uses the same wlList() the screen shows,
    so it respects the active status card, the timing/outcome segment, and the search. Dependency-free
    .xls (an HTML table Excel opens). */
-function wlExportExcel(){
-  var rows = wlList();
+function wlOpenExport(){ setState({exportOpen:true, exRange:'30', exFrom:'', exTo:'', exErr:''}); }
+function wlCloseExport(){ setState({exportOpen:false, exErr:''}); }
+function scrimExport(e){ if(e.target===e.currentTarget) wlCloseExport(); }
+function wlExRange(v){ setState({exRange:v, exErr:''}); }
+function isoDaysAgo(n){ return new Date(WL_TODAY_MS - n*86400000).toISOString().slice(0,10); }
+var EX_RANGES=[['30','Last 30 days',30],['90','Last 3 months',91],['180','Last 6 months',182],['custom','Custom range',0]];
+function wlDoExport(){
+  var r=state.exRange, from='', to='';
+  if(r==='custom'){
+    var f=document.getElementById('ex-from'), t=document.getElementById('ex-to'); from=f?f.value:''; to=t?t.value:'';
+    if(!from || !to){ setState({exFrom:from, exTo:to, exErr:'Select a start and an end date.'}); return; }
+    if(to<from){ setState({exFrom:from, exTo:to, exErr:'The end date is before the start date.'}); return; }
+  } else { EX_RANGES.forEach(function(x){ if(x[0]===r) from=isoDaysAgo(x[2]); }); }
+  setState({exportOpen:false, exErr:''});
+  wlExportExcel(from, to);
+}
+function exportDialog(){
+  var s=state, tabName=(s.wlView==='completed'?'Completed':'To verify');
+  return '<div class="rh-scrim" onclick="scrimExport(event)"><div class="rh-dialog" role="dialog" aria-labelledby="ex-t" style="width:480px;max-width:calc(100vw - 32px)">'+
+    '<header><h2 id="ex-t">Export to Excel</h2><button class="x" onclick="wlCloseExport()" aria-label="Close"><svg viewBox="25 25 22 22" width="16" height="16" fill="currentColor"><path d="M30.4 43L29 41.6L34.6 36L29 30.4L30.4 29L36 34.6L41.6 29L43 30.4L37.4 36L43 41.6L41.6 43L36 37.4L30.4 43Z"></path></svg></button></header>'+
+    '<div class="dbody">'+
+      '<p style="margin:0 0 16px;font-size:14px;color:#5A6473;line-height:1.6">Exports the candidates on the <b style="color:#2A2A2A;font-weight:600">'+tabName+'</b> tab that match your search and filters.</p>'+
+      '<div style="font-size:14px;color:#555">Joining date</div>'+
+      '<div class="ex-rads" role="radiogroup" aria-label="Joining date">'+EX_RANGES.map(function(x){
+        return '<label class="rh-radio"><input type="radio" name="exr" '+(s.exRange===x[0]?'checked':'')+' onchange="wlExRange(\''+x[0]+'\')"><span class="dot"></span>'+h(x[1])+
+          (x[2]?'<span class="sub">From '+h(fmtLong(isoDaysAgo(x[2])))+'</span>':'')+'</label>'; }).join('')+'</div>'+
+      (s.exRange==='custom' ? '<div class="ex-dates"><div><label for="ex-from">From</label><input type="date" id="ex-from" value="'+h(s.exFrom||'')+'"></div><div><label for="ex-to">To</label><input type="date" id="ex-to" value="'+h(s.exTo||'')+'"></div></div>' : '')+
+      (s.exErr ? '<div class="ex-err">'+h(s.exErr)+'</div>' : '')+
+    '</div>'+
+    '<footer><span style="flex:1"></span><button class="rh-btn secondary sm" onclick="wlCloseExport()">Cancel</button><button class="rh-btn primary sm" onclick="wlDoExport()">Export</button></footer>'+
+  '</div></div>';
+}
+function wlExportExcel(from, to){
+  var rows = wlList().filter(function(c){ return (!from || c.joiningISO>=from) && (!to || c.joiningISO<=to); });
   function esc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   var head = ['Name','RHID','Role','Joining date','Status','Stage','Delayed','Outcome'];
   var body = rows.map(function(c){
@@ -2161,8 +2237,8 @@ function findCandidateCard(ok){
 }
 
 /* worklist actions, shown in the page header */
-function wlHeadActions(){ return '<a class="wl-export wl-hact" href="admin.html" style="text-decoration:none" aria-label="Identity check settings"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Settings</span></a>'+
-      '<button type="button" class="wl-export wl-hact" onclick="wlExportExcel()" aria-label="Export to Excel"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4M5 21h14"/></svg><span class="lbl">Export to Excel</span></button>'; }
+function wlHeadActions(){ return '<a class="wl-export wl-hact tip" data-tip="Settings" href="admin.html" style="text-decoration:none" aria-label="Settings"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Settings</span></a>'+
+      '<button type="button" class="wl-export wl-hact tip" data-tip="Export to Excel" onclick="wlOpenExport()" aria-label="Export to Excel"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4M5 21h14"/></svg><span class="lbl">Export to Excel</span></button>'; }
 function worklistView(){
   if(!IDV.enabled) return '<div class="rh-card wl-content" style="text-align:center;padding:48px 24px"><div style="font-size:17px;font-weight:600;margin-bottom:6px">The identity check is turned off</div>'+
     '<div style="font-size:13.5px;color:#747474;margin-bottom:18px">An admin can turn it on in the identity check settings.</div><a class="rh-btn secondary sm" href="admin.html" style="text-decoration:none;display:inline-flex;align-items:center">Open settings</a></div>';
@@ -2180,7 +2256,7 @@ function worklistView(){
   var fSt=s.wlStages||[], fJn=s.wlJoin||[];
   var fCount=statusRows.filter(function(c){ return inPendingFilter(c,fSt,fJn); }).length;
   var fPicked=WL_STAGES.concat(WL_JOIN).filter(function(t){ return fSt.indexOf(t[0])>=0 || fJn.indexOf(t[0])>=0; }).map(function(t){ return t[1]; });
-  var fLbl=!fPicked.length ? 'All' : (fPicked.length<=2 ? fPicked.join(' · ') : fPicked.length+' selected');
+  var fLbl=!fPicked.length ? 'All' : (fPicked.length===1 ? fPicked[0] : fPicked.length+' selected');
   var tick='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function fItem(group,t,n){
     var on=(group==='stage'?fSt:fJn).indexOf(t[0])>=0;
@@ -2189,15 +2265,14 @@ function worklistView(){
   }
   function fMenu(){
     if(state.wlMenu!=='flt-pend') return '';
+    var none=!fSt.length && !fJn.length;
     return '<div class="wlf-menu" onclick="event.stopPropagation()">'+
+      '<button type="button" class="mi ck" role="menuitemcheckbox" aria-checked="'+none+'" onclick="event.stopPropagation();wlClearF()"><span class="wlf-chk'+(none?' on':'')+'">'+(none?tick:'')+'</span>All ('+statusRows.length+')</button><div class="sep"></div>'+
       '<div class="wlf-grp">Stage</div>'+
       WL_STAGES.filter(function(t){ return t[0]!=='notjoined'; }).map(function(t){ return fItem('stage',t,statusRows.filter(function(c){ return stageKey(c)===t[0] && inPendingFilter(c,[],fJn); }).length); }).join('')+   // no "Not joined yet" option
-      '<div class="wlf-grp">Joining</div>'+
-      WL_JOIN.map(function(t){ return fItem('join',t,statusRows.filter(function(c){ return inWhen(c,t[0],'pending') && inPendingFilter(c,fSt,[]); }).length); }).join('')+
     '</div><div class="wlf-backdrop" onclick="event.stopPropagation();wlToggleMenu(\'flt-pend\')"></div>';
   }
   var whenLbl=(function(){ for(var i=0;i<SEG.length;i++){ if(SEG[i][0]===when) return SEG[i][1]; } return 'All'; })();
-  var whenPrefix=view==='completed'?'Outcome':'Joining';
   var SORT=[['overdue','Oldest first'],['newest','Newest'],['name','Name A-Z']];
   var sortLbl=(function(){ for(var i=0;i<SORT.length;i++){ if(SORT[i][0]===s.wlSort) return SORT[i][1]; } return 'Newest'; })();
   var caret='<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
@@ -2220,7 +2295,7 @@ function worklistView(){
   var html='<div class="rh-card wl-content">'+
     '<div class="wl-sec"><div>'+
       '<h2 class="wl-sectitle">Candidates</h2>'+
-      '<div class="wl-secdesc"><svg viewBox="0 0 24 24" width="16" height="16" fill="#0076FB" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>Run an identity check by comparing the candidate photo with every other photo on the candidate’s profile.</div>'+
+      '<div class="wl-secdesc"><svg viewBox="0 0 24 24" width="16" height="16" fill="#0076FB" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>Run a photo identity check by comparing the candidate’s photo available on the profile.</div>'+
     '</div>'+
     '</div>';
 
@@ -2232,12 +2307,12 @@ function worklistView(){
     '<div class="wlf-search">'+searchIcon2()+'<input id="rh-q" type="search" placeholder="Search by name, RHID or email" autocomplete="off" value="'+h(s.q)+'" oninput="onQuery(this.value)">'+dropdown+'</div>'+
     '<div class="wlf-div"></div>'+
     (view==='pending'
-      ? '<div class="wlf-seg'+(state.wlMenu==='flt-pend'?' open':'')+(fPicked.length?' set':'')+'" onclick="event.stopPropagation();wlToggleMenu(\'flt-pend\')">Filter: '+h(fLbl)+' ('+fCount+') '+caret+fMenu()+'</div>'
-      : '<div class="wlf-seg'+(state.wlMenu==='flt-when'?' open':'')+'" onclick="event.stopPropagation();wlToggleMenu(\'flt-when\')">'+whenPrefix+': '+h(whenLbl)+' ('+segCount(when)+') '+caret+
+      ? '<div class="wlf-seg'+(state.wlMenu==='flt-pend'?' open':'')+(fPicked.length?' set':'')+'" role="button" aria-label="Filter" onclick="event.stopPropagation();wlToggleMenu(\'flt-pend\')">'+h(fLbl)+' ('+fCount+') '+caret+fMenu()+'</div>'
+      : '<div class="wlf-seg'+(state.wlMenu==='flt-when'?' open':'')+'" role="button" aria-label="Filter by outcome" onclick="event.stopPropagation();wlToggleMenu(\'flt-when\')">'+h(whenLbl)+' ('+segCount(when)+') '+caret+
           fmenu('flt-when', SEG.map(function(t){ return {val:t[0],label:t[1],count:segCount(t[0]),pick:"setWlWhen('"+t[0]+"')"}; }), when)+
         '</div>')+
     '<div class="wlf-div"></div>'+
-    '<div class="wlf-seg'+(state.wlMenu==='flt-sort'?' open':'')+'" onclick="event.stopPropagation();wlToggleMenu(\'flt-sort\')">Sort: '+h(sortLbl)+' '+caret+
+    '<div class="wlf-seg'+(state.wlMenu==='flt-sort'?' open':'')+'" role="button" aria-label="Sort" onclick="event.stopPropagation();wlToggleMenu(\'flt-sort\')">'+h(sortLbl)+' '+caret+
       fmenu('flt-sort', SORT.map(function(o){ return {val:o[0],label:o[1],count:null,pick:"wlSetSort('"+o[0]+"')"}; }), s.wlSort)+
     '</div>'+
     '<div class="wlf-div"></div>'+
@@ -2265,7 +2340,7 @@ function worklistView(){
       // Completed rows have no kebab; others keep a 30px spacer so pills stay aligned
       var kebab = '';   // row menu (Change joining date / Not joining) removed 2026-11-05
       var sub = h(c.rhid+' · '+c.req);
-      var upTag = '<span class="wl-when">'+h(fmtLong(c.joiningISO))+'</span>'+timingBadge(c);
+      var upTag = '<span class="wl-when" style="margin:0 -3px">·</span><span class="wl-when">Joining date: '+h(fmtLong(c.joiningISO))+'</span>';   // no Today / Delayed pill
       html+='<div class="wl-row" role="button" tabindex="0" onclick="pick(\''+c.id+'\')" style="'+div+'">'+
         candAvatar(c,42)+
         '<div class="wl-grow"><div class="wl-nameline" style="display:flex;align-items:center;gap:7px;min-width:0"><span class="wl-name" style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+h(c.name)+'</span>'+upTag+'</div>'+
@@ -2566,7 +2641,7 @@ function render(){
           '<span style="width:30px;height:30px;border-radius:50%;background:#EFEFEF;display:grid;place-items:center;flex-shrink:0"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#5F5E5A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>'+
           '<div style="flex:1;min-width:180px"><div style="font-size:14px;font-weight:600;color:#2A2A2A">Report submitted</div>'+
             '<div style="font-size:12px;color:#747474;word-break:break-word">by '+h(dec.by)+' · '+h(dec.at)+(dec.unreviewed>0?(' · '+dec.unreviewed+' unreviewed'):'')+(dec.note?' · “'+h(dec.note)+'”':'')+'</div></div>'+
-          '<span style="display:inline-flex;align-items:center;gap:6px;background:'+sm.bg+';color:'+sm.c+';border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:'+sm.c+';flex-shrink:0"></span>'+sm.t+'</span>'+
+          '<span style="display:inline-flex;align-items:center;gap:6px;background:'+sm.bg+';color:'+sm.c+';border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap">'+sm.t+'</span>'+
           (s.viewingHistory?'':'<button type="button" onclick="reopenReport()" style="border:0;background:none;padding:4px 2px;color:#0076FB;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;flex-shrink:0">Reopen</button>')+
         '</div>';
       } else {
@@ -2649,11 +2724,11 @@ function render(){
     '</div></div>';
   }
 
-  /* REASON POPUP - Not a match / Can't confirm (set aside) */
+  /* REASON POPUP - Not a match / Unverifiable (set aside) */
   if(s.rmodal){
     var rm = s.rmodal;
     var rmReasons = reasonList(rm.action);
-    var rmTitle = rm.action==='notmatch' ? 'Mark as not a match' : 'Can’t confirm this photo';
+    var rmTitle = rm.action==='notmatch' ? 'Mark as not a match' : 'Mark as unverifiable';
     html += '<div class="rh-scrim" onclick="scrimReason(event)"><div class="rh-dialog" style="width:560px">'+
       '<header><h2>'+rmTitle+'</h2><button class="x" onclick="cancelReason()"><svg viewBox="25 25 22 22" width="16" height="16" fill="currentColor"><path d="M30.4 43L29 41.6L34.6 36L29 30.4L30.4 29L36 34.6L41.6 29L43 30.4L37.4 36L43 41.6L41.6 43L36 37.4L30.4 43Z"></path></svg></button></header>'+
       '<div class="dbody">'+
@@ -2711,6 +2786,9 @@ function render(){
       '<footer><span style="flex:1"></span><button class="rh-btn secondary sm" onclick="cancelNotJoin()">Cancel</button><button class="rh-btn primary sm" onclick="confirmNotJoin()">Mark not joining</button></footer>'+
     '</div></div>';
   }
+
+  /* EXPORT to Excel: pick a joining-date range first */
+  if(s.exportOpen && !c){ html += exportDialog(); }
 
   /* ACTIVITY (audit) drawer */
   if(s.activityOpen && c){
@@ -2791,6 +2869,7 @@ function render(){
 
 
   document.getElementById('app').innerHTML = html;
+  bigDots(document.getElementById('app'));
 
   // restore focus to whichever search box was being typed in
   if(s._refocus){ var el=document.getElementById(s._refocus); if(el){ el.focus(); var v=el.value; el.value=''; el.value=v; } s._refocus=null; }
@@ -2895,7 +2974,7 @@ function confirmSubmit(){
 function reopenReport(){ if(state.entry) state.entry.decision = null; setState({decision:null}); }
 /* record a human action on a review / no-match row. Non-binding on the AI score; both the AI
    tag and the human action are kept for audit. "Same person" applies immediately (and toggles
-   off); "Not a match" / "Can't confirm" capture a reason in a popup first. */
+   off); "Not a match" / "Unverifiable" capture a reason in a popup first. */
 function resolveRow(i, code){
   var rows = state.rows.slice(), cur = rows[i];
   var next = (cur.review===code) ? null : code;
@@ -3253,6 +3332,7 @@ function reportOnlyView(){
   document.title=reportFileName(c, hh);
   document.body.classList.add('rv-embed-body');
   document.getElementById('app').innerHTML='<div class="rh-repview rv-embed"><div class="rv-scroll"><div class="rv-page">'+doc+'</div></div></div>';
+  bigDots(document.getElementById('app'));
   render=function(){};   // this view is a static document; nothing re-renders it
 }
 function synthCompletedEntry(c){
@@ -3265,7 +3345,7 @@ function synthCompletedEntry(c){
     else { r.score = Math.max((p.score||90), 90); r.samePerson=true; }                                        // a clear match
     return r;
   });
-  if(kind==='inconclusive'){ // recruiter set one comparison aside as "Can't confirm"; the rest matched
+  if(kind==='inconclusive'){ // recruiter set one comparison aside as "Unverifiable"; the rest matched
     for(var i=0;i<rows.length;i++){ if(rows[i].status==='done' && rows[i].src!=='document'){ rows[i].review='ignore'; rows[i].reviewedBy=(c.wl&&c.wl.by)||'A. Sharma'; if(c.wl&&c.wl.setAsideReason) rows[i].reason=c.wl.setAsideReason; break; } }
   }
   var v = reportSummary(rows);
@@ -3326,6 +3406,10 @@ function synthCompletedEntry(c){
   function isMobile(){ return (window.matchMedia && (window.matchMedia('(pointer:coarse)').matches || window.matchMedia('(max-width: 767px)').matches)) || false; }
   state.hasCamera = isMobile();
   window.addEventListener('resize', function(){ var m=isMobile(); if(m!==state.hasCamera) setState({hasCamera:m}); });
+  (function(){ var b=document.createElement('button'); b.type='button'; b.className='rh-totop'; b.setAttribute('aria-label','Back to top'); b.title='Back to top';
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    b.onclick=function(){ window.scrollTo({top:0,behavior:'smooth'}); }; document.body.appendChild(b);
+    var upd=function(){ var on=(window.scrollY||0)>400; if(on!==(b.className.indexOf(' show')>=0)) b.className='rh-totop'+(on?' show':''); }; window.addEventListener('scroll', upd, {passive:true}); upd(); })();
   window.addEventListener('popstate', function(){ if(reverifyUnsubmitted()) state.cand.reverifying=true; wlApplyUrl(); });
   // Esc closes the full-screen photo viewer
   document.addEventListener('keydown', function(e){ if(e.key!=='Escape') return; if(state.camOpen){ closeWebcam(); return; } if(state.repPreview!=null){ closeReportView(); return; } if(state.lightbox!==null && state.lightbox!==undefined) closeLightbox(); });

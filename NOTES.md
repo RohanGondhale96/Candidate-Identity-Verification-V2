@@ -2026,3 +2026,49 @@ sign-off:
   similarity number is still seeded; Gemini can't measure it. (The quality pre-flight already runs
   live because that task suits Gemini.)
 - **row ownership / assignment** (prerequisite for a per-recruiter or shared attention queue).
+
+## Pravin's feedback pass (26 Nov 2026)
+
+Source: the "Onboarding Impersonation Check - Feedback" sheet (rows 3 to 26). Each change was mocked and approved
+one at a time. Tracker (outside the repo): `D:\Codebase\Joining day photo verification\pravin-feedback-tracker.md`.
+
+**Shipped**
+- **Heading:** "Verify identity" is now **Onboarding impersonation check** (page heading and tab title).
+- **Header actions:** Settings and Export to Excel are icon-only buttons; the name shows in a tooltip on hover and
+  keyboard focus (`.tip` / `data-tip`).
+- **Export pop-up:** Export to Excel opens a dialog first: "Exports the candidates on the <tab> tab that match your
+  search and filters." Joining date: Last 30 days (default) / Last 3 months / Last 6 months / Custom range (From, To,
+  with errors for a missing or reversed range). Presets count back from today with no end date, so upcoming joiners
+  are included. The export keeps using `wlList()`, filtered by `joiningISO`.
+- **Subtext (Rohan's wording):** "Run a photo identity check by comparing the candidate's photo available on the
+  profile."
+- **Filter and sort:** no "Filter:", "Outcome:" or "Sort:" words and no icons, e.g. `All (7)` and `Oldest first`.
+  The label keeps its colour when a filter is picked or the menu is open. One pick shows its name; two or more show
+  "2 selected (n)". The To verify menu starts with **All**, which clears the ticks.
+- **Joining group removed** from the To verify filter (Today, Delayed): rows no longer show those tags. An old
+  `?j=` link no longer narrows the list.
+- **Bigger dot separator everywhere:** after each render `bigDots()` wraps every on-screen "·" in `.dot-sep`, a
+  4px round dot in the text colour at 55% (the character stays for screen readers).
+- **Worklist row:** "Name · Joining date: 3 Aug 2026" (no Today / Delayed pills), the date in the RHID line's font
+  and colour (#667085), 4px between the two lines.
+- **No photos to compare:** a candidate with nothing to compare reads "No photos to compare" (grey, no bar) instead
+  of Ready to check, with a matching Stage filter option. `stageKey` is now label-based, so future joiners count
+  as Ready to check (the old count left them out).
+- **Back to top:** a round button bottom right, shown after 400px of scrolling.
+- **Completed rows:** only the result (Match / Not a match / Inconclusive), right-aligned; no "Check completed ·".
+- **Status pills without the dot** (`_pill`, the overall verdict and the Report submitted pill).
+- **"Can't confirm" is now "Unverifiable"** on the check page (review option, pills, notes, counts, the
+  Inconclusive note; the reason pop-up title is "Mark as unverifiable") and in the admin Review reasons section.
+  The stored value is still `ignore`, so saved reports and reason lists carry over.
+
+**Skipped for now (Rohan will come back to them):** removing the search icon button, pastel colours for initials
+avatars (Rohan to send colours), a quieter stage label with a smaller bar, and the changed-photo banner copy (row 24).
+Dropped: a tooltip on Delayed (the pill is gone).
+
+**Developer build only** (the prototype already does these): filters kept after opening a candidate (row 15), no
+salutations (18), no Delayed pill on Completed (22), no duplicate thumbnail (25), email on one line (26).
+
+**Set aside:** the two-checks admin (Interview check + Onboarding check toggles, 19 Nov) was never pushed and is
+superseded by the all-in-one admin page. Copies are in `D:\Codebase\Joining day photo verification\set-aside\`.
+
+Tests: 347 pass.
