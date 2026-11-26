@@ -2072,3 +2072,15 @@ salutations (18), no Delayed pill on Completed (22), no duplicate thumbnail (25)
 superseded by the all-in-one admin page. Copies are in `D:\Codebase\Joining day photo verification\set-aside\`.
 
 Tests: 347 pass.
+
+### Follow-ups (26 Nov 2026, same day)
+- **No dot before "Reviewed: ..."** under a reviewed photo pair (all 3 places).
+- **Submit report table:** the "Suggested result" column is now **AI suggestion** (Photo | AI suggestion | Final result).
+- **Overall status list:** each photo's result is coloured text (13px semi-bold, `resultText()`), not a pill. The
+  photo cards further down keep their pills.
+- **Overall status** uses the same 13px semi-bold text as the rows, with no tick / cross / info icon, lined up with
+  the rows' right edge. The two older verdict banners (`verdictBanner`, the submitted card) lost their icon too.
+- **An out-of-date report keeps its colours** (Match green, Not a match red) in the overall status, the list and
+  the photo card pills; the amber banner and the "Updated" tag say what changed.
+
+Tests: 348 pass.

@@ -239,7 +239,7 @@
   .rpt-vpanel.stale{background:#F4F5F7}
   .rpt-vhead{display:flex;align-items:center;gap:12px;padding:0 2px}
   .rpt-vleft{flex:1;min-width:0}
-  .rpt-vbadge{flex-shrink:0;display:flex;align-items:center;gap:8px;justify-content:flex-end;font-size:16px;font-weight:700;padding-right:10px}
+  .rpt-vbadge{flex-shrink:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;font-weight:600}
   .rpt-vico{display:inline-flex;flex-shrink:0}
   .rpt-vtext{font-size:15px;font-weight:700;color:#2A2A2A}
   .rpt-vsub{font-size:12px;color:#747474;line-height:1.4;margin-top:2px}
@@ -1225,7 +1225,7 @@ function reasonCodes(i, r){
     var lead = 'Reviewed: '+(r.review==='same' ? 'Match' : (r.review==='notmatch' ? 'Not a match' : 'Unverifiable'));
     var tail = r.reasonLabel ? (' · '+r.reasonLabel) : '';
     out += '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid #E0E0E0;padding-top:12px">'+
-      '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#747474"><span style="width:8px;height:8px;border-radius:50%;background:'+dot+';flex-shrink:0"></span><span><b style="font-weight:600;color:#2A2A2A">'+h(lead)+'</b>'+h(tail)+'</span></span>'+
+      '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#747474"><span><b style="font-weight:600;color:#2A2A2A">'+h(lead)+'</b>'+h(tail)+'</span></span>'+
       '<button type="button" onclick="clearRowVerdict('+i+')" style="margin-left:auto;border:0;background:none;color:#0076FB;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer">Change</button>'+
       (r.reasonNote ? '<div style="flex-basis:100%;font-size:12px;color:#6E6E6E">“'+h(r.reasonNote)+'”</div>' : '')+
     '</div>';
@@ -1275,7 +1275,7 @@ function matchOverride(i, r){
     var tail=r.reasonLabel?(' · '+r.reasonLabel):'';
     return matchBand(r,'')+
       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;border-top:1px solid #E0E0E0;padding-top:12px">'+
-        '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#747474"><span style="width:8px;height:8px;border-radius:50%;background:'+dot+';flex-shrink:0"></span><span><b style="font-weight:600;color:#2A2A2A">'+h(lead)+'</b>'+h(tail)+'</span></span>'+
+        '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#747474"><span><b style="font-weight:600;color:#2A2A2A">'+h(lead)+'</b>'+h(tail)+'</span></span>'+
         '<button type="button" onclick="clearRowVerdict('+i+')" style="margin-left:auto;border:0;background:none;color:#0076FB;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer">Change</button>'+
         (r.reasonNote?'<div style="flex-basis:100%;font-size:12px;color:#6E6E6E">“'+h(r.reasonNote)+'”</div>':'')+
       '</div>';
@@ -1310,7 +1310,7 @@ function nomatchOverride(i, r){
     var tail=r.reasonLabel?(' · '+r.reasonLabel):'';
     return notMatchBand(r,'')+
       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;border-top:1px solid #E0E0E0;padding-top:12px">'+
-        '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#747474"><span style="width:8px;height:8px;border-radius:50%;background:'+dot+';flex-shrink:0"></span><span><b style="font-weight:600;color:#2A2A2A">'+h(lead)+'</b>'+h(tail)+'</span></span>'+
+        '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#747474"><span><b style="font-weight:600;color:#2A2A2A">'+h(lead)+'</b>'+h(tail)+'</span></span>'+
         '<button type="button" onclick="clearRowVerdict('+i+')" style="margin-left:auto;border:0;background:none;color:#0076FB;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer">Change</button>'+
         (r.reasonNote?'<div style="flex-basis:100%;font-size:12px;color:#6E6E6E">“'+h(r.reasonNote)+'”</div>':'')+
       '</div>';
@@ -1348,7 +1348,7 @@ function reviewedVerdictLabel(r){
 function minipill(x){ return '<span style="background:'+x.bg+';color:'+x.c+';border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;white-space:nowrap">'+h(x.t)+'</span>'; }
 function submitReviewTable(rows){
   return '<div style="margin:2px 0 14px;border:1px solid #E5E9F0;border-radius:10px;overflow:hidden">'+
-    '<div style="display:flex;font-size:12px;font-weight:600;color:#667085;background:#F7F8FA;padding:8px 12px"><span style="flex:1;min-width:0">Photo</span><span style="width:120px;flex-shrink:0">Suggested result</span><span style="width:120px;flex-shrink:0">Final result</span></div>'+
+    '<div style="display:flex;font-size:12px;font-weight:600;color:#667085;background:#F7F8FA;padding:8px 12px"><span style="flex:1;min-width:0">Photo</span><span style="width:120px;flex-shrink:0">AI suggestion</span><span style="width:120px;flex-shrink:0">Final result</span></div>'+
     rows.map(function(r){ return '<div style="display:flex;align-items:center;font-size:12.5px;padding:8px 12px;border-top:1px solid #EEF1F5"><span style="flex:1;min-width:0;color:#2A2A2A;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px">'+h(r.label)+'</span><span style="width:120px;flex-shrink:0">'+minipill(aiVerdictLabel(r))+'</span><span style="width:120px;flex-shrink:0">'+minipill(reviewedVerdictLabel(r))+'</span></div>'; }).join('')+
   '</div>';
 }
@@ -1463,7 +1463,6 @@ function verdictIcon(state, color){
 function verdictBanner(rows){
   var v = reportSummary(rows);
   return '<div style="display:flex;align-items:center;gap:14px;padding:16px 20px;background:'+v.bg+';border-bottom:1px solid #E0E0E0">'+
-    '<span style="width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid '+v.color+'40;display:grid;place-items:center;flex-shrink:0">'+bannerIcon(v.tier,v.color)+'</span>'+
     '<div style="min-width:0"><div style="font-size:20px;font-weight:700;color:'+v.color+';line-height:1.2">'+h(v.title)+'</div>'+
       '<div style="font-size:13px;color:'+v.color+';margin-top:2px">'+h(v.sub)+'</div></div>'+
   '</div>';
@@ -1642,7 +1641,6 @@ function reportFeed(s, c){
     var dsm = outcomeLabel(s.decision.status);
     var dico = (s.decision.status==='mismatch') ? '<path d="M7 7l10 10M17 7L7 17"/>' : '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
     html += '<div class="rh-card rpt-verdict" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;background:'+dsm.bg+';border:1px solid '+dsm.c+'55;margin-bottom:14px">'+
-      '<span style="width:44px;height:44px;border-radius:50%;background:'+dsm.c+';display:grid;place-items:center;flex-shrink:0"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+dico+'</svg></span>'+
       '<div style="flex:1 1 180px;min-width:0"><div style="font-size:19px;font-weight:700;color:'+dsm.c+'">'+h(dsm.t)+'</div>'+
         '<div style="font-size:12.5px;color:#5A6473;margin-top:2px">'+h((s.cand&&s.cand.name)||'')+((s.cand&&s.cand.rhid)?' · '+h(s.cand.rhid):'')+((s.cand&&s.cand.req)?' · '+h(s.cand.req):'')+'</div></div>'+
       '<div style="text-align:right;font-size:12px;color:#747474;flex-shrink:0">Submitted by '+h(s.decision.by)+'<br>'+h(s.decision.at)+'</div>'+
@@ -1771,6 +1769,8 @@ function badgeInfo(r){
   if(st==='review') return {t:'Needs review',c:'#B7791F',bg:'#FBF1DE'};
   return {t:'Not compared yet',c:'#747474',bg:'#EFEFEF'};
 }
+/* the same result as plain coloured text (the Overall status list) */
+function resultText(r, grey){ var b=badgeInfo(r); return '<span style="font-size:13px;font-weight:600;white-space:nowrap;color:'+(grey?'#8A97A8':b.c)+'">'+h(b.t)+'</span>'; }
 function resultBadge(r, grey){ var b=badgeInfo(r); return grey ? _pill(b.t,'#8A97A8','#ECEEF1') : _pill(b.t,b.c,b.bg); }
 function changeTag(si){ return '<span class="rpt-tag">'+h(cap(staleBannerVerb(si))+' '+shortDay(si.date))+'</span>'; }
 function greyNoteBox(text){ return '<div class="rpt-note grey">'+h(text)+'</div>'; }
@@ -1792,7 +1792,7 @@ function completedCard(i, r, c, stale){
   var head='<div class="rpt-cardhead" onclick="toggleRow('+i+')" style="cursor:pointer">'+
     (open?'':reportThumbs(r,seed))+
     '<div style="flex:1;min-width:0"><div class="rpt-cardname" style="display:flex;align-items:center;gap:8px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+h(r.label)+'</span>'+(changed?changeTag(changeFor(c,r)):'')+'</div></div>'+
-    '<div class="rpt-cardright">'+resultBadge(r,stale)+caret+'</div>'+
+    '<div class="rpt-cardright">'+resultBadge(r)+caret+'</div>'+
   '</div>';
   var body='';
   if(isCant){ if(open) body='<div class="rpt-cardbody">'+comparePanes(r,seed,i,c)+reasonNote('cant','Couldn’t compare:', cantReason(r))+'</div>'; }
@@ -1812,7 +1812,7 @@ function completedReport(s, c){
   var by=(dec&&dec.by)||(c.wl&&c.wl.by)||'A. Sharma';
   var submittedAt=(dec&&dec.at)||'';
   var vv=reportVerdict(rows), confirmed=vv.confirmed, inconc=(vv.tier==='inconclusive');
-  var vcol=(stale||inconc)?'#667085':(confirmed?'#1a8a3a':'#D93025');
+  var vcol=inconc?'#667085':(confirmed?'#1a8a3a':'#D93025');
   var vico=inconc?'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.1"/>':(confirmed?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M7 7l10 10M17 7L7 17"/>');
   var verdictWord=inconc?'Inconclusive':(confirmed?'Match':'Not a match');
   var verdictNote=inconc?(reportSummary(rows).cant>0?'No photo could be compared.':'Every photo was marked Unverifiable.'):'';
@@ -1844,12 +1844,12 @@ function completedReport(s, c){
       '<div class="rpt-vleft"><div class="rpt-vtext">Overall status</div>'+
         (verdictNote?'<div class="rpt-vsub">'+h(verdictNote)+'</div>':'')+
         '<div class="rpt-vsub">Submitted by '+h(by)+' · '+h(tz(submittedAt))+'</div></div>'+
-      '<span class="rpt-vbadge" style="color:'+vcol+'"><span class="rpt-vico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+vico+'</svg></span>'+h(verdictWord)+'</span>'+
+      '<span class="rpt-vbadge" style="color:'+vcol+'">'+h(verdictWord)+'</span>'+
     '</div>'+
     '<div class="rpt-stable">'+ rows.map(function(r,i){
       return '<button type="button" class="rpt-srow" onclick="scrollToRow('+i+')">'+
         '<span class="s-name"><span class="s-lbl">'+h(r.label)+'</span>'+(isChangedRow(c,r)?changeTag(changeFor(c,r)):'')+'</span>'+
-        '<span class="s-badge">'+resultBadge(r,stale)+'</span>'+
+        '<span class="s-badge">'+resultText(r)+'</span>'+
       '</button>';
     }).join('')+'</div>'+
   '</div>';
