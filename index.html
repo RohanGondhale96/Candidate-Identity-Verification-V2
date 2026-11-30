@@ -2246,7 +2246,7 @@ function wlHeadActions(){ return '<a class="wl-export wl-hact tip" data-tip="Set
       '<button type="button" class="wl-export wl-hact tip" data-tip="Export to Excel" onclick="wlOpenExport()" aria-label="Export to Excel"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4M5 21h14"/></svg><span class="lbl">Export to Excel</span></button>'; }
 function worklistView(){
   if(!IDV.enabled) return '<div class="rh-card wl-content" style="text-align:center;padding:48px 24px"><div style="font-size:17px;font-weight:600;margin-bottom:6px">The identity check is turned off</div>'+
-    '<div style="font-size:13.5px;color:#747474;margin-bottom:18px">An admin can turn it on in the identity check settings.</div><a class="rh-btn secondary sm" href="admin.html" style="text-decoration:none;display:inline-flex;align-items:center">Open settings</a></div>';
+    '<div style="font-size:13.5px;color:#747474;margin-bottom:18px">An admin can turn it on in the identity check settings.</div><a class="rh-btn secondary sm" href="impersonation-verification.html" style="text-decoration:none;display:inline-flex;align-items:center">Open settings</a></div>';
   var s=state, view=s.wlView||'pending', when=s.wlWhen||'all';
   var nPending=wlStatusRows('pending').length, nDone=wlStatusRows('completed').length;
   var fctrl='height:34px;border:1px solid #DCE2EB;border-radius:9px;background:#fff;font-family:inherit;font-size:13px;padding:0 10px;color:#2A2A2A;cursor:pointer';
