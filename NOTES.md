@@ -10,8 +10,8 @@ looks like an accident.
 
 - New page `impersonation-verification.html` (live at `/impersonation-verification.html`). It is the all-in-one
   admin tile, with a left menu for the **Interview impersonation check** and the **Onboarding impersonation check**.
-  The "Open settings" button on the Verify identity empty state now opens this page (2026-11-30). The
-  worklist Settings icon still opens the old `admin.html`.
+  The worklist Settings icon and the "Open settings" button on the Verify identity empty state both open
+  this page (2026-11-30). The old `admin.html` is still in the repo but nothing links to it.
 - Source of truth: `D:\Codebase\Joining day photo verification\identity-verification-onepage\index.html`, copied
   here as is. Edit there, then copy over. Settings save in the browser (localStorage `idvOnePage`).
 - Interview: one toggle beside the heading, "Run the check with *" dropdown (RH Impersonation / Shield
