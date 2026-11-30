@@ -282,6 +282,9 @@
   .adv-h{display:block;font-size:17px;font-weight:600}
   .adv-s{display:block;font-size:13px;color:var(--soft);margin-top:3px}
   .adv-b{padding:14px 0 0 26px}
+  .adv-hd{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .adv-hd .adv-t{width:auto;flex:1}
+  .adv-hd .lnk{flex-shrink:0;white-space:nowrap}
   @media (prefers-reduced-motion:reduce){.adv-c{transition:none}}
 </style>
 </head>
@@ -885,9 +888,10 @@ function advHtml(){
     (sh ? toggle('ix.integ','Integrity score threshold','The integrity score is based on suspicious interview activity. Candidates meeting this threshold are cleared; others are flagged for recruiter review.')+
       (X.integ ? '<div class="sub"><div class="grid2" style="margin-top:0">'+num('ix.integScore','Minimum integrity score (1-10)',1,10)+'</div>'+
         '<label class="cb" style="margin-top:14px"><input type="checkbox" '+(X.integOffer?'checked':'')+' onchange="set(\'ix.integOffer\',this.checked);draw()">Enable offer creation only for candidates at or above the integrity threshold score.</label></div>' : '') : '')+
-    '<button type="button" class="lnk" style="margin-top:18px" onclick="advReset()">Reset to defaults</button></div>';
-  return '<section class="grp adv"><button type="button" class="adv-t" aria-expanded="'+open+'" onclick="ADV=!('+open+');draw()">'+
-    '<span class="adv-c">'+I_CHEV_R+'</span><span class="adv-h">Advanced settings</span></button>'+body+'</section>';
+    '</div>';
+  return '<section class="grp adv"><div class="adv-hd"><button type="button" class="adv-t" aria-expanded="'+open+'" onclick="ADV=!('+open+');draw()">'+
+    '<span class="adv-c">'+I_CHEV_R+'</span><span class="adv-h">Advanced settings</span></button>'+
+    (open ? '<button type="button" class="lnk" onclick="advReset()">Reset to defaults</button>' : '')+'</div>'+body+'</section>';
 }
 function validate(){
   var first = validateBase(), X = S.ix;
@@ -983,10 +987,11 @@ function onbAdvHtml(){
         '<div class="sub"><div class="grid2" style="margin-top:0">'+num('thresholds.photoMatch','Match at or above (0-100)',0,100)+num('thresholds.photoReview','Needs review at or above (0-100)',0,100)+'</div></div>' : '')+
       (P.documents ? thRow('Document match thresholds','Compares the onboarding photo with the photo on the candidate’s identity documents. Candidates below the Needs review threshold are marked Not a match.')+
         '<div class="sub"><div class="grid2" style="margin-top:0">'+num('thresholds.docMatch','Match at or above (0-100)',0,100)+num('thresholds.docReview','Needs review at or above (0-100)',0,100)+'</div></div>' : '')+
-      '<button type="button" class="lnk" style="margin-top:18px" onclick="onbAdvReset()">Reset to defaults</button></div>';
+      '</div>';
   }
-  return '<section class="grp adv"><button type="button" class="adv-t" aria-expanded="'+open+'" onclick="ONB_ADV=!('+open+');draw()">'+
-    '<span class="adv-c">'+I_CHEV_R+'</span><span class="adv-h">Advanced settings</span></button>'+body+'</section>';
+  return '<section class="grp adv"><div class="adv-hd"><button type="button" class="adv-t" aria-expanded="'+open+'" onclick="ONB_ADV=!('+open+');draw()">'+
+    '<span class="adv-c">'+I_CHEV_R+'</span><span class="adv-h">Advanced settings</span></button>'+
+    (open ? '<button type="button" class="lnk" onclick="onbAdvReset()">Reset to defaults</button>' : '')+'</div>'+body+'</section>';
 }
 var _secOnbBase = secOnb;
 secOnb = function(){
