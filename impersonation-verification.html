@@ -495,9 +495,9 @@ function docKind(n){ return /^aadh?aa?r/i.test(n) ? 'Aadhaar' : 'Identity docume
 function docRows(){
   var names=Object.keys(S.photos.docSel).sort(function(a,b){ return a.localeCompare(b); });
   if(!names.length) return '<div class="hint">No documents yet.</div>';
-  return '<div class="dtbl-w"><table class="dtbl"><thead><tr><th>Document</th><th>Type</th><th>Kit</th></tr></thead><tbody>'+
-    names.map(function(n){ var off=S.photos.docSel[n].off||[], on=kitsOf(n).filter(function(k){ return off.indexOf(k)<0; });
-      return '<tr><td>'+esc(n)+'</td><td><span class="ty">'+docKind(n)+'</span></td><td>'+esc(on.join(', '))+'</td></tr>'; }).join('')+
+  return '<div class="dtbl-w"><table class="dtbl"><thead><tr><th>Document</th><th>Type</th></tr></thead><tbody>'+
+    names.map(function(n){
+      return '<tr><td>'+esc(n)+'</td><td><span class="ty">'+docKind(n)+'</span></td></tr>'; }).join('')+
   '</tbody></table></div>';
 }
 function dropDoc(n){ delete S.photos.docSel[n]; syncDocTypes(); draw(); }
@@ -556,7 +556,7 @@ function closeDocs(){ DOCPICK = null; draw(); }
 function norm(t){ return String(t).toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(.)\1+/g,'$1'); }   // "Aadhar" finds "Aadhaar"
 function dpSearchTest(){
   if(!DOCPICK.q) return function(){ return true; };
-  var q=norm(DOCPICK.q); return function(n, kits){ return norm(n).indexOf(q)>=0 || kits.some(function(k){ return norm(k).indexOf(q)>=0; }); };
+  var q=norm(DOCPICK.q); return function(n){ return norm(n).indexOf(q)>=0; };
 }
 function dpPool(){   // what the pop-up offers: every document not hidden by a rule, plus anything already ticked
   var hid=hiddenNames();
@@ -579,19 +579,14 @@ function docDialog(){
   var pool=dpPool(), test=dpSearchTest(), n=Object.keys(DOCPICK.sel).length, hidN=CP_DOCS.length-pool.length;
   var rows = pool.filter(function(d){ return test(d[0], d[1]) && (!DOCPICK.only || DOCPICK.sel[d[0]]); }).sort(function(a,b){ return a[0].localeCompare(b[0]); });
   var list = rows.length ? rows.map(function(d){
-    var name=d[0], kits=d[1], cur=DOCPICK.sel[name], off=cur?cur.off:[], partial=cur && off.length>0, open=!!DOCPICK.open[name];
-    var kitBtn = kits.length>1
-      ? '<button type="button" class="dp-kits" aria-expanded="'+open+'" onclick="dpOpen(\''+jsq(name)+'\')">'+(partial?(kits.length-off.length)+' of '+kits.length+' kits':kits.length+' kits')+I_CHEV+'</button>'
-      : '<span class="dp-kits one">'+esc(kits[0])+'</span>';
-    return '<div class="dp-row"><label class="cb"><input type="checkbox" '+(cur?'checked':'')+(partial?' data-ind="1"':'')+' onchange="dpDoc(\''+jsq(name)+'\',this.checked)">'+esc(name)+'</label>'+kitBtn+'</div>'+
-      (open && kits.length>1 ? '<div class="dp-sub">'+kits.map(function(k){ var on=!!cur && off.indexOf(k)<0;
-        return '<label class="cb"><input type="checkbox" '+(on?'checked':'')+' onchange="dpKit(\''+jsq(name)+'\',\''+jsq(k)+'\',this.checked)">'+esc(k)+'</label>'; }).join('')+'</div>' : '');
+    var name=d[0], cur=DOCPICK.sel[name];
+    return '<div class="dp-row"><label class="cb"><input type="checkbox" '+(cur?'checked':'')+' onchange="dpDoc(\''+jsq(name)+'\',this.checked)">'+esc(name)+'</label></div>';
   }).join('') : '<div class="dp-empty">'+(DOCPICK.only&&!DOCPICK.q?'No documents selected yet.':'No documents match “'+esc(DOCPICK.q)+'”.')+'</div>';
   return '<div class="scrim" onclick="if(event.target===this)closeDocs()"><div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="dlg-t">'+
     '<header><h2 id="dlg-t">Add documents</h2><div class="hd-r"><button type="button" class="hd-btn" onclick="openHide()">'+I_EYEOFF+'Hide documents'+(S.photos.hideRules.length?' ('+S.photos.hideRules.length+')':'')+'</button><button type="button" class="x" onclick="closeDocs()" aria-label="Close">&#10005;</button></div></header>'+
-    '<div class="dbody"><p class="hint" style="margin:0 0 12px">Documents collected in Candidate Portal kits. Tick a document to compare it in every kit that collects it, or open it to choose kits.</p>'+
+    '<div class="dbody"><p class="hint" style="margin:0 0 12px">Documents collected in Candidate Portal. Tick the documents to compare.</p>'+
       '<div class="rx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A97A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'+
-        '<input id="dp-q" type="text" placeholder="Search documents or kits" value="'+esc(DOCPICK.q)+'" oninput="dpSearch(this.value)"></div>'+
+        '<input id="dp-q" type="text" placeholder="Search documents" value="'+esc(DOCPICK.q)+'" oninput="dpSearch(this.value)"></div>'+
       '<div class="dp-meta"><span>'+(DOCPICK.q||DOCPICK.only?'Showing '+rows.length+' of '+pool.length:pool.length+' documents')+(hidN?' · '+hidN+' hidden by rules':'')+'</span>'+
         '<label class="cb"><input type="checkbox" '+(DOCPICK.only?'checked':'')+' onchange="DOCPICK.only=this.checked;drawKeep(\'dp-q\')">Selected only ('+n+')</label></div>'+
       '<div class="dp-list">'+list+'</div></div>'+
