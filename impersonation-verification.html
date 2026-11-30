@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impersonation Verification</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root{--blue:#0076FB;--ink:#2A2A2A;--muted:#5A6473;--soft:#747474;--line:#E0E3E8;--bg:#F5F6F8;--green:#1E8E3E}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Open Sans','Helvetica Neue',sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+  button,input,select,textarea{font-family:inherit}
+  /* top nav (as in the other RippleHire admin screens) */
+  .topnav{height:86px;background:#0B0D12;color:#fff;display:flex;align-items:center;padding:0 28px;border-bottom:5px solid #3B3FD1}
+  .topnav .co{font-weight:800;letter-spacing:.04em;font-size:15px;min-width:180px}
+  .topnav nav{flex:1;display:flex;justify-content:center;gap:4px;overflow:hidden}
+  .topnav nav a{color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;padding:6px 10px;white-space:nowrap}
+  .topnav nav svg{width:22px;height:22px}
+  .topnav .kebab{width:24px;text-align:center;font-size:22px;line-height:1}
+  .ph{background:#fff;border-bottom:1px solid #E7E9ED;height:70px;display:flex;align-items:center;gap:14px;padding:0 24px}
+  .ph a{color:var(--ink);display:grid;place-items:center}
+  .ph h1{margin:0;font-size:20px;font-weight:500}
+  .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;max-width:1500px;margin:0 auto;padding:36px 24px 60px}
+  .side{display:flex;flex-direction:column;gap:4px;padding-top:6px}
+  .side button{border:0;background:none;text-align:left;padding:13px 12px;font-size:14.5px;color:var(--ink);border-radius:4px;cursor:pointer;font-weight:500}
+  .side button:hover{background:#ECEEF2}
+  .side button.on{background:#E3E5EA;font-weight:600}
+  .card{background:#fff;border-radius:4px;box-shadow:0 1px 4px rgba(16,24,40,.08);padding:40px 42px 32px}
+  .sec-title{margin:0 0 8px;font-size:20px;font-weight:600}
+  .info{display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--ink);line-height:1.5;margin:0}
+  .info.soft{color:#7A8494;font-size:13.5px}
+  .info svg{flex-shrink:0;margin-top:2px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0}
+  .row .t{font-size:16px}
+  .block{padding:26px 0;border-top:1px solid var(--line)}
+  .block:first-of-type{border-top:0}
+  .block h3{margin:0 0 10px;font-size:16px;font-weight:500}
+  .sub{padding-left:36px}
+  .lbl{font-size:12.5px;color:#5F6B7A;margin-bottom:4px}
+  .req{color:#D93025}
+  .hint{font-size:12.5px;color:var(--soft);margin-top:6px;line-height:1.45}
+  .err{font-size:12.5px;color:#D93025;margin-top:6px}
+  /* toggle */
+  .tg{position:relative;width:42px;height:22px;flex-shrink:0;cursor:pointer}
+  .tg input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .tg span{position:absolute;inset:0;border-radius:999px;background:#C9CDD3;transition:background .15s}
+  .tg span::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+  .tg input:checked+span{background:var(--green)}
+  .tg input:checked+span::after{left:22px}
+  .tg input:focus-visible+span{box-shadow:0 0 0 3px rgba(0,118,251,.35)}
+  /* checkboxes / radios */
+  .cbs{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:8px}
+  .cbs.col{flex-direction:column;gap:12px}
+  .cb{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:15px}
+  .cb input{width:17px;height:17px;margin:0;accent-color:var(--blue);cursor:pointer}
+  /* chips + email input */
+  .chips{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid #9AA1AC;padding:6px 0 8px;margin-top:6px}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:#E8EAEE;border-radius:999px;padding:7px 10px 7px 14px;font-size:14.5px}
+  .chip button{border:0;background:#6E7683;color:#fff;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;font-size:11px;line-height:1}
+  .chips input{flex:1;min-width:180px;border:0;outline:0;font-size:14.5px;padding:6px 0;background:none}
+  /* underlined inputs */
+  .fld{max-width:380px;margin-top:6px}
+  .fld input,.fld select{width:100%;border:0;border-bottom:1px solid #9AA1AC;padding:7px 0;font-size:15px;outline:0;background:none;color:var(--ink)}
+  .fld input:focus,.fld select:focus,.ta:focus{border-bottom-color:var(--blue)}
+  .ta{width:100%;border:0;border-bottom:1px solid #9AA1AC;padding:7px 0;font-size:14.5px;outline:0;resize:vertical;min-height:44px;line-height:1.5;color:var(--ink);background:none}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:18px 40px;margin-top:12px}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:28px}
+  .btn{height:40px;border-radius:6px;padding:0 20px;font-size:15px;font-weight:700;cursor:pointer}
+  .btn.pri{background:var(--blue);border:1px solid var(--blue);color:#fff}
+  .btn.pri:hover{background:#026BE1}
+  .lnk{border:0;background:none;color:var(--blue);font-weight:600;font-size:14px;cursor:pointer;padding:0}
+  .lnk:hover{text-decoration:underline}
+  .addmore{margin-top:14px;border:0;background:none;color:var(--blue);font-weight:600;font-size:14px;cursor:pointer;padding:0}
+  .addmore:hover{text-decoration:underline}
+  /* dialog: RH design system (components/feedback/Dialog) */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:40;padding:24px}
+  .dlg{background:#fff;border-radius:6px;width:520px;max-width:100%;box-shadow:0 11px 15px -7px rgba(0,0,0,.2),0 24px 38px 3px rgba(0,0,0,.14);display:flex;flex-direction:column;max-height:90vh}
+  .dlg header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;border-bottom:1px solid #D8D8D8}
+  .dlg h2{margin:0;font-size:18px;font-weight:600}
+  .dlg .x{border:0;background:none;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:16px;color:var(--ink);margin:-8px -10px -8px 0}
+  .dlg .x:hover{background:#EBE8E8}
+  .dlg .dbody{padding:24px 24px 0;overflow:auto}
+  .dlg footer{display:flex;justify-content:flex-end;gap:12px;padding:24px}
+  .btn.sec{background:#fff;border:1px solid #C7CCD4;color:var(--ink);font-weight:600}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .tok{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#F1F3F6;border:1px solid #E1E4EA;border-radius:4px;padding:1px 6px;margin:2px 4px 2px 0;cursor:pointer}
+  .preview{margin-top:10px;font-size:13px;color:var(--muted)}
+  .preview b{font-family:ui-monospace,Consolas,monospace;font-weight:500;color:var(--ink)}
+  :root{color-scheme:light}
+  /* documents by kit */
+  .drs{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+  .dr-k{font-size:13px;color:var(--muted);margin:3px 0 0 25px;line-height:1.5}
+  .dr-k .off{color:#8A97A8}
+  /* Documents compared: RH design system Table (grey #EFEFEF header, #DDDDDD dividers, hover #F9F9F9) */
+  .dtbl-w{margin-top:8px;max-width:820px;border:1px solid #DDDDDD;border-radius:4px;overflow-x:auto}
+  .dtbl{width:100%;border-collapse:collapse;font-size:14px}
+  .dtbl th{background:#EFEFEF;text-align:left;font-weight:600;color:#2A2A2A;padding:11px 16px;border-bottom:1px solid #DDDDDD;white-space:nowrap}
+  .dtbl td{padding:12px 16px;border-bottom:1px solid #DDDDDD;color:#2A2A2A;vertical-align:middle;line-height:1.5}
+  .dtbl tbody tr:last-child td{border-bottom:0}
+  .dtbl tbody tr:hover td{background:#F9F9F9}
+  .dtbl .ty{display:inline-block;font-size:12px;font-weight:600;color:#5A6473;background:#F1F1F3;border-radius:4px;padding:2px 8px;white-space:nowrap}
+  .rx{display:flex;align-items:center;gap:8px;border-bottom:1px solid #9AA1AC;padding:2px 0}
+  .rx:focus-within{border-bottom-color:var(--blue)}
+  .rx input{flex:1;min-width:0;border:0;outline:0;font-size:14.5px;padding:7px 0;background:none;color:var(--ink)}
+  .rx.re input{font-family:ui-monospace,Consolas,monospace;font-size:13.5px}
+  .rxt{border:1px solid #C7CCD4;background:#fff;border-radius:4px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;padding:2px 7px;cursor:pointer;color:var(--muted);flex-shrink:0}
+  .rxt[aria-pressed="true"]{background:#EAF2FE;border-color:var(--blue);color:var(--blue)}
+  .rules{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .rule{display:flex;align-items:center;gap:10px;background:#F5F6F8;border:1px solid #E7E9ED;border-radius:6px;padding:8px 10px}
+  .rule code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--ink)}
+  .rule .kind{font-size:12px;font-weight:600;color:#667085;min-width:42px}
+  .rule .n{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .rule button{border:0;background:none;color:#6E7683;cursor:pointer;width:26px;height:26px;border-radius:5px;flex-shrink:0}
+  .rule button:hover{background:#E7E9ED;color:var(--ink)}
+  .rule-add{display:flex;align-items:flex-end;gap:12px;margin-top:14px;max-width:560px}
+  .rule-add .rx{flex:1}
+  .btn.sm{height:34px;padding:0 14px;font-size:14px}
+  .matchprev{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5;max-width:560px}
+  .hidlist{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.7;columns:3 180px;max-width:760px}
+  .dlg.wide{width:720px;height:min(760px,calc(100vh - 32px))}
+  /* Add documents header: Hide documents button next to the x */
+  .dlg .hd-r{display:flex;align-items:center;gap:6px}
+  .dlg .hd-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--blue);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:7px 10px;border-radius:4px;white-space:nowrap}
+  .dlg .hd-btn:hover{background:#EBF5FF}
+  .dlg .hd-btn:focus-visible{outline:0;box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px var(--blue)}
+  /* hide rules pop-up, on top of Add documents */
+  .scrim.top{z-index:50}
+  .dlg.mid{width:620px}
+  .dlg.mid .rule-add,.dlg.mid .matchprev{max-width:none}
+  .dlg.mid .hidlist{columns:2 200px;max-height:180px;overflow:auto;max-width:none}
+  .hd-sum{margin-top:16px;font-size:13px;color:var(--muted)}
+  .dlg.wide .dbody{display:flex;flex-direction:column;overflow:hidden;flex:1;padding-bottom:0}
+  .dlg.wide footer{border-top:1px solid #EEF0F3}
+  .dlg .btn{border-radius:4px;transition:box-shadow .12s}
+  .dlg .btn.pri:hover{background:var(--blue);box-shadow:0 3px 6px rgba(0,0,0,.2),0 3px 6px rgba(0,0,0,.26)}
+  .dlg .btn.sec{border-color:#CCCCCC}
+  .dlg .btn.sec:hover{box-shadow:0 3px 6px rgba(0,0,0,.2),0 3px 6px rgba(0,0,0,.26)}
+  .dp-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+  .dp-meta .cb{font-size:13px}
+  .dp-list{display:flex;flex-direction:column;overflow:auto;flex:1;min-height:0;border-top:1px solid #EEF0F3;margin:0 -20px;padding:0 20px}
+  .dp-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #EEF0F3}
+  .dp-row .cb{flex:1;min-width:0;font-size:14.5px}
+  .dp-kits{border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:4px;white-space:nowrap}
+  .dp-kits:hover{background:#F1F2F4}
+  .dp-kits.one{cursor:default}.dp-kits.one:hover{background:none}
+  .dp-kits svg{transition:transform .15s}
+  .dp-kits[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .dp-sub{display:flex;flex-direction:column;gap:10px;padding:4px 0 14px 26px;border-bottom:1px solid #EEF0F3}
+  .dp-sub .cb{font-size:14px}
+  .dp-empty{padding:22px 0;color:var(--soft);font-size:13.5px}
+  /* review reasons */
+  .rs-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-width:620px}
+  .rs-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E1E4EA;border-radius:6px;padding:6px 8px}
+  .rs-row.drag{opacity:.4}
+  .rs-row.over{border-color:var(--blue);box-shadow:0 0 0 2px rgba(0,118,251,.15)}
+  .rs-grip{cursor:grab;color:#9AA1AC;display:grid;place-items:center;width:20px;flex-shrink:0}
+  .rs-row input{flex:1;min-width:0;border:0;border-bottom:1px solid transparent;outline:0;font-size:14.5px;padding:6px 2px;background:none;color:var(--ink)}
+  .rs-row input:focus{border-bottom-color:var(--blue)}
+  .rs-row .rm{border:0;background:none;color:#6E7683;cursor:pointer;width:28px;height:28px;border-radius:5px;flex-shrink:0}
+  .rs-row .rm:hover{background:#F1F2F4;color:var(--ink)}
+  .rs-row.fixed{background:#F7F8FA;border-style:dashed}
+  .rs-row.fixed .t{flex:1;font-size:14.5px;color:var(--muted);padding:6px 2px}
+  .rs-row.fixed .n{font-size:12.5px;color:#8A97A8;white-space:nowrap;padding-right:6px}
+  .rs-row.bad{border-color:#D93025}
+  /* RippleHire toaster: top centre */
+  .toaster{position:fixed;top:24px;left:0;right:0;margin:0 auto;width:420px;max-width:calc(100vw - 32px);background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);border-left:2px solid #12B76A;display:flex;gap:12px;padding:16px;z-index:50;animation:tin .2s ease-out}
+  .toaster.bad{border-left-color:#D93025}
+  .toaster .ti{width:32px;height:32px;border-radius:50%;background:#D1FAE5;color:#12B76A;display:grid;place-items:center;flex-shrink:0}
+  .toaster.bad .ti{background:#FDECEC;color:#D93025}
+  .toaster .tt{font-size:15px;font-weight:700}.toaster .tm{font-size:13px;color:var(--muted);margin-top:2px}
+  @keyframes tin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.toaster{animation:none}}
+  @media(max-width:900px){
+    .topnav{height:60px}.topnav nav{display:none}
+    .layout{grid-template-columns:1fr;padding:16px}
+    .side{flex-direction:row;overflow-x:auto;gap:6px}
+    .side button{white-space:nowrap;padding:9px 12px}
+    .card{padding:24px 18px}
+    .sub{padding-left:0}
+    .grid2{grid-template-columns:1fr}
+    .toaster{top:16px;left:16px;right:16px;width:auto;margin:0}
+  }
+
+  /* ===== RH design system layer (D:\Codebase\RH DEsign system) ===== */
+  /* Switch (forms/Switch.jsx): 46x28, on = --rh-toggle-on #41CE5E, off = white with a #ddd outline, 20px thumb */
+  /* Admin toggle = mat-slide-toggle (MDC) at scale(.9): thin 32x12 track, 18px handle that overhangs it. */
+  .tg{width:34px;height:20px}
+  .tg span{inset:auto;left:1px;top:4px;width:32px;height:12px;border-radius:6px;background:#EEEEEE;border:1px solid #DDDDDD;transition:background .15s ease,border-color .15s ease}
+  .tg span::after{top:-4px;left:-3px;width:18px;height:18px;border:1px solid #ddd;box-sizing:border-box;background:#fff;box-shadow:0 2px 1px -1px rgba(0,0,0,.2),0 1px 1px 0 rgba(0,0,0,.14),0 1px 3px 0 rgba(0,0,0,.12);transition:left .15s ease}
+  .tg input:checked+span{background:#008000;border-color:#008000}
+  .tg input:checked+span::after{left:15px;border-color:#008000}
+  .tg input:focus-visible+span{box-shadow:0 0 0 3px rgba(0,118,251,.35)}
+  /* Hover: soft round halo around the handle, like the admin switch. */
+  .tg span::before{content:'';position:absolute;top:-15px;left:-14px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.06);opacity:0;transition:opacity .15s ease,left .15s ease;pointer-events:none}
+  .tg:hover span::before{opacity:1}
+  .tg input:checked+span::before{left:4px;background:rgba(0,128,0,.1)}
+  @media (prefers-reduced-motion:reduce){.tg span,.tg span::before,.tg span::after{transition:none}}
+  /* Checkbox (forms/Checkbox.jsx): 16px, 2px #747474, radius 2, brand blue when on; indeterminate = white bar */
+  .cb{font-size:14px;color:#2A2A2A}
+  .cb input[type=checkbox]{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin:0;flex-shrink:0;border:2px solid #747474;border-radius:2px;background:transparent center/12px 12px no-repeat;cursor:pointer;transition:all .12s ease}
+  .cb input[type=checkbox]:checked{background-color:#0076FB;border-color:#0076FB;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+  .cb input[type=checkbox]:indeterminate{background-color:#0076FB;border-color:#0076FB;background-image:linear-gradient(#fff,#fff);background-size:8px 2px}
+  /* Radio (forms/Radio.jsx): 16px ring, 2px rgba(0,0,0,.54), brand blue with an 8px dot when chosen */
+  .cb input[type=radio]{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin:0;flex-shrink:0;border:2px solid rgba(0,0,0,.54);border-radius:50%;background:transparent;cursor:pointer;transition:border-color .12s ease}
+  .cb input[type=radio]:checked{border-color:#0076FB;background:radial-gradient(circle,#0076FB 0 4px,transparent 4.5px)}
+  .cb input:focus-visible{outline:2px solid #0076FB;outline-offset:2px}
+  /* Button (core/Button.jsx): radius 4, bold, large 16px; colours never change on hover, the lift shadow does */
+  .btn{border-radius:4px;font-size:16px;font-weight:700;transition:box-shadow .15s ease}
+  .btn.pri:hover{background:#0076FB;box-shadow:0 3px 6px rgba(0,0,0,.2),0 3px 6px rgba(0,0,0,.26)}
+  .btn.sec{border-color:#CCCCCC;font-weight:700}   /* --border-strong */
+  .btn.sec:hover{background:#fff;box-shadow:0 3px 6px rgba(0,0,0,.2),0 3px 6px rgba(0,0,0,.26)}
+  .btn[disabled],.btn[disabled]:hover{opacity:.65;box-shadow:none}
+  .btn.sm{font-size:14px;padding:0 16px}   /* size small */
+  /* Input (forms/Input.jsx): label 14px #555; value 14px; 1px #A5A5A5 underline, 2px blue on focus; error 12px #F44336 */
+  .lbl{font-size:14px;color:#555555}
+  .req{color:#F44336}
+  .err{font-size:12px;color:#F44336;margin-top:4px}
+  .fld input,.fld select,.ta,.chips input,.rx input{font-size:14px;color:#2A2A2A}
+  .fld input,.fld select,.ta{border-bottom:1px solid #A5A5A5}
+  .fld input:focus,.fld select:focus,.ta:focus{border-bottom:2px solid #0076FB;padding-bottom:6px}
+  .chips,.rx{border-bottom-color:#A5A5A5}
+  .chips:focus-within,.rx:focus-within{border-bottom:2px solid #0076FB}
+  /* hide-rule rows: Card elevation "border" (data/Card): white, 4px radius, #EFEFEF hairline */
+  .rule{background:#fff;border:1px solid #EFEFEF;border-radius:4px;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+  .rule button{border-radius:50%;width:28px;height:28px}
+  .rule button:hover{background:#EBE8E8}
+  /* Hint text (Input hint): 12px --rh-text-secondary */
+  .hint{color:#747474}
+  .side .sgrp{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7A8494;padding:18px 12px 4px}
+  .side button.in{padding-left:22px}
+  @media(max-width:900px){.side .sgrp{display:none}.side button.in{padding-left:12px}}
+  .layout{grid-template-columns:300px minmax(0,1fr)}
+  .side button.ck{display:flex;align-items:center;justify-content:space-between;gap:12px;line-height:1.35}
+  .pill{flex-shrink:0;font-size:12px;font-weight:600;padding:2px 9px;border-radius:10px;background:#EEF0F3;color:#5A6473}
+  .pill.y{background:#E6F4EA;color:#1E7E36}
+  .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+  .hd .sec-title{margin:0}
+  .hd-d{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .offmsg{margin:26px 0 0;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+  .grp{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+  .gh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:6px}
+  .gh h3{margin:0;font-size:17px;font-weight:600}
+  .grp .info{color:var(--muted);font-size:13.5px;margin-bottom:4px}
+  .grp .info svg{display:none}
+  .grp .row{padding:14px 0}
+  .grp .sub{padding-bottom:8px}
+  .grp .block{padding:18px 0}
+  .grp .block h3{font-size:15px;font-weight:500}
+  .grp .info + .block{border-top:0;padding-top:10px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}.side button.ck{white-space:nowrap}}
+
+  /* MOCK view switcher */
+  .mockbar{position:sticky;top:0;z-index:70;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;background:#fff;border-bottom:1px solid #DDE1E7;padding:10px 24px;font-size:13px;color:#5A6473}
+  .mockbar .mb-l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A6414;background:#FBF1DE;border-radius:4px;padding:3px 8px}
+  .mockbar .seg{display:inline-flex;background:#F1F3F6;border-radius:999px;padding:3px}
+  .mockbar .seg a{color:#2A2A2A;text-decoration:none;font-weight:600;font-size:13.5px;padding:6px 14px;border-radius:999px;white-space:nowrap}
+  .mockbar .seg a:hover{background:#E3E6EB}
+  .mockbar .seg a[aria-current="page"]{background:#0076FB;color:#fff}
+  .mockbar .seg.sm a[aria-current="page"]{background:#fff;color:#0055B5;box-shadow:0 1px 3px rgba(16,24,40,.15)}
+  .mockbar .seg a:focus-visible{outline:2px solid #0076FB;outline-offset:2px}
+  .mockbar .mb-note{flex:1;min-width:240px;line-height:1.45}
+  .tagnew{display:inline-block;vertical-align:middle;margin-left:8px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#8A6414;background:#FBF1DE;border-radius:4px;padding:2px 7px}
+  .ilnk{color:#0076FB;font-weight:600;text-decoration:none}
+  .ilnk:hover{text-decoration:underline}
+  .engs{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}
+  .ms{position:relative;max-width:520px;margin-top:4px}
+  .ms-f{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-bottom:1px solid #A5A5A5;background:none;padding:8px 0;font:inherit;font-size:14.5px;color:#2A2A2A;cursor:pointer;text-align:left}
+  .ms-f span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ms-f svg{flex-shrink:0;color:#5A6473}
+  .ms-f .ph2{color:#8A8A8A}
+  .ms-f:focus-visible{outline:0;border-bottom:2px solid #0076FB}
+  .ms-pop{position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border-radius:4px;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12);padding:6px 0;margin-top:2px}
+  .ms-pop .cb{display:flex;padding:10px 16px;font-size:14px}
+  .ms-pop .cb:hover{background:#F5F5F5}
+  .ms.bad .ms-f{border-bottom-color:#D93025}
+  .grp.adv{padding-top:16px}
+  .adv-t{display:flex;align-items:flex-start;gap:10px;width:100%;border:0;background:none;padding:6px 0;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+  .adv-t:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:2px}
+  .adv-c{display:inline-flex;margin-top:3px;color:#5A6473;transition:transform .15s}
+  .adv-t[aria-expanded="true"] .adv-c{transform:rotate(90deg)}
+  .adv-h{display:block;font-size:17px;font-weight:600}
+  .adv-s{display:block;font-size:13px;color:var(--soft);margin-top:3px}
+  .adv-b{padding:14px 0 0 26px}
+  @media (prefers-reduced-motion:reduce){.adv-c{transition:none}}
+</style>
+</head>
+<body>
+<header class="topnav">
+  <div class="co">YOUR COMPANY</div>
+  <nav aria-label="Main">
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h3l7 4V6L6 10H3z"/><path d="M17 9l3-2M17 15l3 2M18 12h3"/></svg>Campaigns</a><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/></svg>Jobs</a><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>Candidates</a><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M8 14l3 3 5-6"/></svg>Drive</a><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>Events</a><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14M7 16l9.5-9.5a2 2 0 0 0-3-3L4 13v3z"/></svg>Requests</a><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Insights</a><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M10 20V4M15 20v-7M20 20V8"/></svg>Reports</a><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Upload</a>
+  </nav>
+  <div class="kebab" aria-hidden="true">&#8942;</div>
+</header>
+<div class="ph"><a href="#" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><h1>Impersonation Verification</h1></div>
+<div class="layout">
+  <div class="side" id="side" role="tablist" aria-label="Settings sections"></div>
+  <main class="card" id="card"></main>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ===== Identity check settings (shared by admin.html and the prototype) =====
+   Saved in this browser (localStorage 'idvOnePage'); anything missing falls back to the defaults.
+   Not configurable (always on): photo quality checks, crop, the confirmation checkbox wording,
+   reverify on a current report, the downloaded file name. */
+var IDV_ROLES = ['Admin','Recruiter','Hiring User','HM Admin','Hiring User ER','Approver','Onboarding user','Primary Recruiter'];
+var IDV_ROUNDS = ['Offered','Onboarding','Hired'];
+var IDV_INTERVIEW_ROUNDS = ['Round 1','Round 2','Round 3','Round 4'];
+var IDV_ALL_DOCUMENTS = ['Aadhaar card','PAN card','Driving licence','Passport','Voter ID card','Ration card','Employee ID card','Student ID card','OCI card','National ID card'];
+var IDV_TIMEZONES = [['IST','India (IST, UTC+5:30)',330],['UTC','UTC',0],['GST','Gulf (GST, UTC+4)',240],['SGT','Singapore (SGT, UTC+8)',480],['GMT','UK (GMT, UTC+0)',0],['EST','US Eastern (EST, UTC-5)',-300],['PST','US Pacific (PST, UTC-8)',-480]];
+var IDV_DEFAULTS = {
+  enabled: true,          // the Onboarding check
+  interviewCheck: true,   // the Interview check: application photo vs photos captured from interview recordings
+  rounds: ['Onboarding','Hired'],
+  access: {
+    run:      { roles:['Admin','Recruiter','Onboarding user'], users:[] },  // runs checks, submits reports and reverifies (same person)
+    interview:{ roles:['Admin','Recruiter'], users:[] }                    // can see interview photo reports
+  },
+  photos: { application:true, interviews:true, interviewMode:'all', interviewRounds:['Round 1','Round 2','Round 3','Round 4'],
+            documents:true, documentList:['Aadhaar card','PAN card','Driving licence'], documentTypes:['Aadhaar card','PAN card','Driving licence'],
+            docSel:null, hideRules:[{p:'bill', re:false}, {p:'^(gg|gh|12|dob|nda|abc|xyz|test|misc|others)$', re:true}] },
+  thresholds: { photoMatch:85, photoReview:50, docMatch:65, docReview:40 },
+  upload: { allowCamera:true, allowFile:true },
+  reverify: { outdatedOn:{ replaced:true, deleted:true, added:true }, requireReason:false, notify:{ roles:['Recruiter'], users:[] } },
+  report: { timezone:'IST' },
+  reasons: { notmatch:['Clearly a different person','Facial features don\'t match'],
+             ignore:['The photo is blurry','Appearance has changed','The document photo isn\u2019t clear'] }   // "Other" is always added last
+};
+function idvMerge(base, over){
+  if(Array.isArray(base)) return Array.isArray(over) ? over.slice() : base.slice();
+  if(base && typeof base==='object'){ var o={}; Object.keys(base).forEach(function(k){ o[k]=idvMerge(base[k], over && typeof over==='object' ? over[k] : undefined); }); return o; }
+  return (over===undefined || over===null || typeof over!==typeof base) ? base : over;
+}
+function idvLoad(){ var saved=null; try{ saved=JSON.parse(localStorage.getItem('idvOnePage')||'null'); }catch(e){} return idvMerge(IDV_DEFAULTS, saved); }
+function idvSave(s){ try{ localStorage.setItem('idvOnePage', JSON.stringify(s)); return true; }catch(e){ return false; } }
+
+
+var S = idvLoad(), SEC = 'basic', ERR = {};
+/* Photo upload, Reverify and Report are hidden for now (focus on the first three); their sections are kept
+   below and their settings keep their defaults, so they can be shown again by adding them back here. */
+/* MOCK: interview check settings for the one-page tile */
+S.ix = {method:'rh', rounds:['Round 1','Round 2'], photo:true, photoSched:true, photoRounds:['Round 1'], video:false, videoSched:false, videoRounds:[],
+  match:85, review:50, shRounds:['Round 1','Round 2'], shSched:true, shSchedRounds:['Round 1'], shMatch:95, integ:true, integScore:9, integOffer:true,
+  ipv:true, override:true, emails:['priya.nair@yourcompany.com']};
+var SECTIONS = [['basic','Basic setup'],['interview','Interview setup','Interview check'],['offer','Offer rules','Interview check'],['photos','Photos to compare','Onboarding check'],['match','Match rules','Onboarding check'],['reasons','Review reasons','Onboarding check']];
+/* which sections apply: each check shows its own settings; nothing past Basic setup when both checks are off */
+function secOn(x){ var k=x[0]; if(k==='basic') return true; if(k==='interview' || k==='offer') return !!S.interviewCheck; return !!S.enabled; }
+function sideHtml(){ var h='', g=null; SECTIONS.filter(secOn).forEach(function(x){ if(x[2] && x[2]!==g){ g=x[2]; h+='<div class="sgrp">'+g+'</div>'; }
+  h+='<button type="button" role="tab" aria-selected="'+(x[0]===SEC)+'" class="'+(x[0]===SEC?'on':'')+(x[2]?' in':'')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'; }); return h; }
+try{ var h=(location.hash||'').slice(1); if(h && SECTIONS.some(function(x){ return x[0]===h; })) SEC=h; }catch(e){}
+function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+var I_INFO='<svg width="16" height="16" viewBox="0 0 24 24" fill="#0076FB" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>';
+function info(t, soft){ return '<p class="info'+(soft?' soft':'')+'">'+I_INFO+'<span>'+t+'</span></p>'; }
+function get(path){ return path.split('.').reduce(function(o,k){ return o==null?o:o[k]; }, S); }
+function set(path, v){ var ks=path.split('.'), o=S; for(var i=0;i<ks.length-1;i++) o=o[ks[i]]; o[ks[ks.length-1]]=v; }
+function toggle(path, label, desc){
+  return '<div class="row"><div><div class="t">'+label+'</div>'+(desc?'<div class="hint" style="margin-top:4px">'+desc+'</div>':'')+'</div>'+
+    '<label class="tg"><input type="checkbox" '+(get(path)?'checked':'')+' onchange="set(\''+path+'\',this.checked);draw()" aria-label="'+esc(label)+'"><span></span></label></div>';
+}
+function cbList(path, options, col){
+  var cur=get(path)||[];
+  return '<div class="cbs'+(col?' col':'')+'">'+options.map(function(o){ var on=cur.indexOf(o)>=0;
+    return '<label class="cb"><input type="checkbox" '+(on?'checked':'')+' onchange="flip(\''+path+'\',\''+esc(o)+'\',this.checked)">'+esc(o)+'</label>'; }).join('')+'</div>';
+}
+function flip(path, v, on){ var a=(get(path)||[]).slice(), i=a.indexOf(v); if(on&&i<0) a.push(v); if(!on&&i>=0) a.splice(i,1); set(path,a); delete ERR[path]; draw(); }
+function chips(path, placeholder, kind){
+  var cur=get(path)||[];
+  return '<div class="chips">'+cur.map(function(u,i){ return '<span class="chip">'+esc(u)+'<button type="button" aria-label="Remove '+esc(u)+'" onclick="rmChip(\''+path+'\','+i+')">&#10005;</button></span>'; }).join('')+
+    '<input type="text" placeholder="'+esc(placeholder)+'" aria-label="'+esc(placeholder)+'" onkeydown="chipKey(event,\''+path+'\',\''+(kind||'')+'\')" onblur="chipAdd(this,\''+path+'\',\''+(kind||'')+'\')"></div>'+
+    (ERR[path]?'<div class="err">'+ERR[path]+'</div>':'');
+}
+function rmChip(path,i){ var a=(get(path)||[]).slice(); a.splice(i,1); set(path,a); draw(); }
+function chipKey(e,path,kind){ if(e.key==='Enter'||e.key===','){ e.preventDefault(); chipAdd(e.target,path,kind,true); } }
+function chipAdd(el,path,kind,refocus){
+  var v=(el.value||'').trim().replace(/,$/,''); if(!v) return;
+  if(kind==='email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ ERR[path]='Enter a valid email address.'; draw(); return; }
+  var a=(get(path)||[]).slice(); if(a.indexOf(v)<0) a.push(v); set(path,a); delete ERR[path]; draw();
+  if(refocus){ var inp=document.querySelector('.chips input[onkeydown*="'+path+'"]'); if(inp) inp.focus(); }
+}
+function access(key, title){
+  return '<div class="block"><h3>'+title+'</h3><div class="lbl">Select role:<span class="req">*</span></div>'+cbList('access.'+key+'.roles', IDV_ROLES)+
+    '<div class="lbl" style="margin-top:14px">Allow specific users:</div>'+chips('access.'+key+'.users','Type email...','email')+
+    (ERR['access.'+key]?'<div class="err">'+ERR['access.'+key]+'</div>':'')+'</div>';
+}
+function num(path, label, min, max){
+  return '<div><div class="lbl">'+label+' <span class="req">*</span></div><div class="fld" style="max-width:none"><input type="number" min="'+min+'" max="'+max+'" value="'+esc(get(path))+'" oninput="set(\''+path+'\', this.value===\'\'?\'\':Number(this.value))" onchange="draw()"></div>'+
+    (ERR[path]?'<div class="err">'+ERR[path]+'</div>':'')+'</div>';
+}
+function text(path, label, hint){
+  return '<div style="margin-top:18px"><div class="lbl">'+label+' <span class="req">*</span></div><textarea class="ta" rows="2" oninput="set(\''+path+'\', this.value)">'+esc(get(path))+'</textarea>'+
+    (hint?'<div class="hint">'+hint+'</div>':'')+(ERR[path]?'<div class="err">'+ERR[path]+'</div>':'')+'</div>';
+}
+
+/* ---------- sections ---------- */
+function secBasic(){
+  return '<h2 class="sec-title">Basic setup</h2>'+info('Turn on the checks this company uses. Each check gets its own settings in the menu on the left.')+
+    toggle('interviewCheck','Interview check','Catches impersonators during interviews, before an offer is made.')+
+    (S.interviewCheck ? '<div class="sub" style="padding-bottom:20px"><div class="lbl" style="margin-bottom:6px">Run the interview check with <span class="req">*</span></div><div class="cbs col">'+
+      '<label class="cb"><input type="radio" name="meth" '+(S.ix.method==='rh'?'checked':'')+' onchange="set(\'ix.method\',\'rh\');draw()">RippleHire engine (RH Impersonation)</label>'+
+      '<div class="hint" style="margin:-6px 0 0 24px">Compares the application photo with photos captured from interview recordings.</div>'+
+      '<label class="cb"><input type="radio" name="meth" '+(S.ix.method==='shield'?'checked':'')+' onchange="set(\'ix.method\',\'shield\');draw()">Shield (WeCP)</label>'+
+      '<div class="hint" style="margin:-6px 0 0 24px">Compares a live photo with the interview recording and scores integrity.</div></div></div>' : '')+
+    '<div style="border-top:1px solid var(--line)"></div>'+
+    toggle('enabled','Onboarding check','Compares the candidate photo taken during onboarding with the photos selected in Photos to compare.')+
+    (S.enabled ? '<div class="block"><h3 style="margin-bottom:2px">Select RH rounds where the identity check can be run <span class="req">*</span></h3><div class="hint" style="margin:0 0 4px">Candidates in these rounds appear on the worklist.</div>'+cbList('rounds', IDV_ROUNDS, true)+
+      (ERR.rounds?'<div class="err">'+ERR.rounds+'</div>':'')+'</div>'+
+      access('run','Select who has access to run identity checks, submit reports and run new checks') : '');
+      }
+function secInterview(){
+  if(S.ix.method==='shield') return '<h2 class="sec-title">Interview setup</h2>'+info('Shield (WeCP) compares the candidate’s live photo with their interview recording, and scores integrity from suspicious activity.')+
+    '<div class="block" style="border-top:0;padding-top:14px"><h3 style="margin-bottom:2px">Select interview rounds to check <span class="req">*</span></h3>'+cbList('ix.shRounds', IDV_INTERVIEW_ROUNDS)+(ERR['ix.shRounds']?'<div class="err">'+ERR['ix.shRounds']+'</div>':'')+'</div>'+
+    toggle('ix.shSched','Allow scheduling interview only after live photo is submitted')+
+    (S.ix.shSched ? '<div class="sub" style="padding-bottom:16px"><div class="lbl">Rounds where this applies <span class="req">*</span></div>'+cbList('ix.shSchedRounds', IDV_INTERVIEW_ROUNDS)+'</div>' : '')+
+    '<div class="block"><h3>Scores</h3><div class="grid2">'+num('ix.shMatch','Minimum match score (0-100)',0,100)+'</div><div class="hint">Below this, the candidate is flagged as a breach.</div></div>'+
+    toggle('ix.integ','Integrity score threshold','The integrity score is based on suspicious interview activity. Candidates meeting this threshold are cleared; others are flagged for recruiter review.')+
+    (S.ix.integ ? '<div class="sub" style="padding-bottom:16px"><div class="grid2">'+num('ix.integScore','Minimum integrity score (1-10)',1,10)+'</div>'+
+      '<label class="cb" style="margin-top:14px"><input type="checkbox" '+(S.ix.integOffer?'checked':'')+' onchange="set(\'ix.integOffer\',this.checked)">Also block offers below the integrity score</label></div>' : '');
+  return '<h2 class="sec-title">Interview setup</h2>'+info('The <b>application photo</b> is compared with photos captured from each interview recording, by the RippleHire engine.')+
+    '<div class="block" style="border-top:0;padding-top:14px"><h3 style="margin-bottom:2px">Select interview rounds to check <span class="req">*</span></h3>'+cbList('ix.rounds', IDV_INTERVIEW_ROUNDS)+(ERR['ix.rounds']?'<div class="err">'+ERR['ix.rounds']+'</div>':'')+'</div>'+
+    toggle('ix.photo','Collect photo consent from the candidate','A consent link is shared with the candidate, who uploads a photo.')+
+    (S.ix.photo ? '<div class="sub" style="padding-bottom:12px">'+toggle('ix.photoSched','Allow scheduling only after photo consent is submitted')+(S.ix.photoSched?'<div class="lbl">Rounds where this applies <span class="req">*</span></div>'+cbList('ix.photoRounds', IDV_INTERVIEW_ROUNDS):'')+'</div>' : '')+
+    toggle('ix.video','Collect video consent from the candidate','A consent link is shared with the candidate, who records a short video.')+
+    (S.ix.video ? '<div class="sub" style="padding-bottom:12px">'+toggle('ix.videoSched','Allow scheduling only after video consent is submitted')+(S.ix.videoSched?'<div class="lbl">Rounds where this applies <span class="req">*</span></div>'+cbList('ix.videoRounds', IDV_INTERVIEW_ROUNDS):'')+'</div>' : '')+
+    '<div class="block"><h3>Match rules</h3><div class="grid2">'+num('ix.match','Match at or above (0-100)',0,100)+num('ix.review','Needs review at or above (0-100)',0,100)+'</div><div class="hint">Below '+esc(S.ix.review)+' is Not a match.</div></div>';
+}
+function secOffer(){
+  return '<h2 class="sec-title">Offer rules</h2>'+
+    toggle('ix.ipv','Allow recruiters to make offer only when candidate has IPV clearance',
+      S.ix.method==='shield' ? 'Clearance means the candidate meets the minimum match score'+(S.ix.integ&&S.ix.integOffer?' and the minimum integrity score':'')+'.' : 'Clearance means the interview check found a match.')+
+    (S.ix.ipv ? toggle('ix.override','Allow specific recruiters to override a breach and make an offer')+
+      (S.ix.override ? '<div class="sub" style="padding-bottom:12px"><div class="lbl">Recruiters</div>'+chips('ix.emails','Type email...','email')+'</div>' : '') : '');
+}
+function secPhotos(){
+  return '<h2 class="sec-title">Photos to compare</h2>'+info('Select the photos to compare with the onboarding photo.')+
+    toggle('photos.application','Application photo')+
+    '<div class="block" style="padding:0;border:0"></div>'+
+    (S.interviewCheck && S.ix.method==='rh' ? toggle('photos.interviews','Interview photos') : '')+
+    toggle('photos.documents','Identity documents')+
+    (S.photos.documents ? '<div style="padding-bottom:10px"><div class="lbl">Documents compared <span class="req">*</span></div>'+docRows()+
+      (ERR['photos.documentTypes']?'<div class="err">'+ERR['photos.documentTypes']+'</div>':'')+
+      '<button type="button" class="addmore" onclick="openDocs()">+ Add more</button></div>' : '')+
+    (ERR.photos?'<div class="err">'+ERR.photos+'</div>':'');
+}
+/* Candidate Portal documents (demo data, about 150): each upload's document name and the kits that collect it.
+   Names are free text in the kits, so the same document appears under several spellings. */
+var CP_KIT_NAMES = ['Onboarding kit','Pre-joining kit','BGV kit','Joining formalities','Vendor kit','Campus kit','Lateral hires kit','Interns kit'];
+var CP_FIXED = {
+  'Aadhaar card':['Onboarding kit','Pre-joining kit','BGV kit'], 'Aadhaar card (Front and back)':['BGV kit'], 'Aadhar card':['Joining formalities'],
+  'Aadhar masked':['Onboarding kit'], 'PAN card':['Onboarding kit','BGV kit'], 'Driving licence':['Onboarding kit','Joining formalities'],
+  'Driver license':['Vendor kit'], 'Passport':['Onboarding kit','BGV kit','Vendor kit'], 'Voter ID card':['BGV kit'], 'Employee ID card':['Joining formalities']
+};
+var CP_NAMES = ['12','Aadhaar','Aadhaar card','Aadhaar card (Front and back)','aadhaar upload','Aadhar','Aadhar card','Aadhar masked','Anything','BSc',
+  'Candidate driver license','Certificate/Marksheet','custom documents','dob','Driver license','Driving licence','Driving license','Education Certificate',
+  'educational','Educational certificate','Electiricity bill','Electric Bill','Electricity bill','Electricity bill 1','EPFO service history / UAN statement',
+  'Extra doc','Faisal Fk Test','Final Report','gg','gh','Graduation','Identification documents','MSc','nda','Number of pages','Pan','Pan 2','PAN card',
+  'Passport','Payslip','PF passbook statement','Passport size photo','Photograph','Recent photo','Selfie','Voter ID','Voter ID card','Election card',
+  'Ration card','Employee ID card','Previous employer ID card','Student ID card','OCI card','National ID card','Birth certificate','10th marksheet',
+  '12th marksheet','Diploma certificate','Degree certificate','Provisional certificate','Post graduation certificate','PhD certificate','Offer letter',
+  'Signed offer letter','Appointment letter','Relieving letter','Experience letter','Resignation acceptance','Salary slip (last 3 months)','Payslip 1',
+  'Payslip 2','Payslip 3','Form 16','Bank statement','Cancelled cheque','Bank passbook','Rent agreement','Address proof','Permanent address proof',
+  'Current address proof','Gas bill','Water bill','Telephone bill','Medical certificate','Fitness certificate','Vaccination certificate',
+  'COVID certificate','Police verification','Background check consent','BGV authorization form','NDA signed','Code of conduct','Gratuity nomination',
+  'PF nomination form','ESIC form','Form 2','Form 11','Form F','Insurance nomination','Marriage certificate','Caste certificate','Disability certificate',
+  'Passport (first and last page)','Visa','Work permit','Gap certificate','Affidavit','Name change gazette','Spouse ID','Father ID proof',
+  'Emergency contact form','Bank details form','Joining form','Declaration form','Self declaration','Reference letter','CV','Resume','Updated resume',
+  'Cover letter','Portfolio','Certification 1','Certification 2','AWS certificate','Training certificate','Internship certificate','Transfer certificate',
+  'Migration certificate','Character certificate','Domicile certificate','Income certificate','Sports certificate','Others','Misc','test','Test doc',
+  'abc','xyz','New document','Document 1','Upload 2'];
+var CP_DOCS = CP_NAMES.map(function(n, i){
+  if(CP_FIXED[n]) return [n, CP_FIXED[n]];
+  var h=0; for(var j=0;j<n.length;j++) h=(h*31+n.charCodeAt(j))>>>0;
+  var kits=[CP_KIT_NAMES[h%8]]; if(h%3===0) kits.push(CP_KIT_NAMES[(h>>3)%8]); if(h%7===0) kits.push(CP_KIT_NAMES[(h>>5)%8]);
+  return [n, kits.filter(function(k,x){ return kits.indexOf(k)===x; })];
+});
+/* picked documents: {name: {off:[kits left out]}} (null in the defaults = not set yet); hide rules (S.photos.hideRules): [{p:pattern, re:isRegex}] */
+if(!S.photos.docSel) S.photos.docSel = {'Aadhaar card':{off:['Pre-joining kit','BGV kit']}, 'PAN card':{off:['Onboarding kit']}, 'Driving licence':{off:['Onboarding kit']}};   // one kit each
+function syncDocTypes(){ S.photos.documentTypes = Object.keys(S.photos.docSel); }
+syncDocTypes();
+function kitsOf(name){ for(var i=0;i<CP_DOCS.length;i++){ if(CP_DOCS[i][0]===name) return CP_DOCS[i][1]; } return []; }
+function jsq(t){ return esc(String(t).replace(/\\/g,'\\\\').replace(/'/g,"\\'")); }
+/* a rule as a test; null when a regex doesn't compile */
+function ruleTest(r){
+  if(r.re){ try{ var x=new RegExp(r.p,'i'); return function(n){ return x.test(n); }; }catch(e){ return null; } }
+  var q=String(r.p).toLowerCase(); return function(n){ return n.toLowerCase().indexOf(q)>=0; };
+}
+function ruleMatches(r){ var t=ruleTest(r); return t ? CP_DOCS.filter(function(d){ return t(d[0]); }).map(function(d){ return d[0]; }) : null; }
+function hiddenNames(rules){
+  var tests=(rules||S.photos.hideRules).map(ruleTest).filter(Boolean);
+  return CP_DOCS.filter(function(d){ return tests.some(function(t){ return t(d[0]); }); }).map(function(d){ return d[0]; });
+}
+/* the document's type: Aadhaar for any Aadhaar upload, Identity document for the rest */
+function docKind(n){ return /^aadh?aa?r/i.test(n) ? 'Aadhaar' : 'Identity document'; }
+function docRows(){
+  var names=Object.keys(S.photos.docSel).sort(function(a,b){ return a.localeCompare(b); });
+  if(!names.length) return '<div class="hint">No documents yet.</div>';
+  return '<div class="dtbl-w"><table class="dtbl"><thead><tr><th>Document</th><th>Type</th><th>Kit</th></tr></thead><tbody>'+
+    names.map(function(n){ var off=S.photos.docSel[n].off||[], on=kitsOf(n).filter(function(k){ return off.indexOf(k)<0; });
+      return '<tr><td>'+esc(n)+'</td><td><span class="ty">'+docKind(n)+'</span></td><td>'+esc(on.join(', '))+'</td></tr>'; }).join('')+
+  '</tbody></table></div>';
+}
+function dropDoc(n){ delete S.photos.docSel[n]; syncDocTypes(); draw(); }
+
+/* "Hide documents from the list": a pop-up from the Add documents header. Rules in plain text or regex, with a
+   live preview; works on a draft (HIDE.rules) until Save. */
+var HIDE = null;   // {rules:[{p,re}], p:'', re:false, show:false}
+var I_EYEOFF='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.6M6.6 6.6C3.6 8.5 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+function previewLine(r){
+  if(!r.p) return '';
+  var m=ruleMatches(r);
+  if(m===null) return '<div class="err">Not a valid regular expression.</div>';
+  if(!m.length) return '<div class="matchprev">Matches no documents.</div>';
+  return '<div class="matchprev">Matches '+m.length+' document'+(m.length===1?'':'s')+': '+esc(m.slice(0,8).join(', '))+(m.length>8?' and '+(m.length-8)+' more':'')+'</div>';
+}
+function openHide(){
+  HIDE = {rules:S.photos.hideRules.map(function(r){ return {p:r.p, re:r.re}; }), p:'', re:false, show:false};
+  draw(); setTimeout(function(){ var f=document.getElementById('rule-in'); if(f) f.focus(); }, 0);
+}
+function closeHide(){ HIDE = null; draw(); }
+function saveHide(){ S.photos.hideRules = HIDE.rules; HIDE = null; draw(); }
+function hideDialog(){
+  if(HIDE===null) return '';
+  var R=HIDE.rules, hid=hiddenNames(R), cur={p:HIDE.p, re:HIDE.re};
+  return '<div class="scrim top" onclick="if(event.target===this)closeHide()"><div class="dlg mid" role="dialog" aria-modal="true" aria-labelledby="hd-t">'+
+    '<header><h2 id="hd-t">Hide documents from the list</h2><button type="button" class="x" onclick="closeHide()" aria-label="Close">&#10005;</button></header>'+
+    '<div class="dbody"><p class="hint" style="margin:0">Documents whose name matches a rule don’t appear in Add documents, for example bills or test uploads. Turn on <b>.*</b> to write a regular expression. Documents already compared stay compared.</p>'+
+      '<div class="rule-add"><div style="flex:1"><div class="lbl">Add a rule</div><div class="rx'+(cur.re?' re':'')+'"><input id="rule-in" type="text" placeholder="'+(cur.re?'e.g. ^(marksheet|certificate)':'e.g. certificate')+'" value="'+esc(cur.p)+'" oninput="ruleType(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addRule()}">'+
+        '<button type="button" class="rxt" aria-pressed="'+cur.re+'" title="Use a regular expression" onclick="ruleRe()">.*</button></div></div>'+
+        '<button type="button" class="btn sec sm" onclick="addRule()" '+(cur.p && ruleMatches(cur)!==null?'':'disabled')+'>Add</button></div>'+
+      '<div id="rule-prev">'+previewLine(cur)+'</div>'+
+      '<div class="lbl" style="margin-top:22px">Rules added ('+R.length+')</div>'+
+      (R.length ? '<div class="rules" style="margin-top:6px">'+R.map(function(r,i){ var m=ruleMatches(r);
+          return '<div class="rule"><span class="kind">'+(r.re?'Regex':'Text')+'</span><code>'+esc(r.p)+'</code><span class="n">'+(m===null?'invalid':'hides '+m.length)+'</span><button type="button" aria-label="Remove rule '+esc(r.p)+'" onclick="rmRule('+i+')">&#10005;</button></div>'; }).join('')+'</div>'
+        : '<div class="hint" style="margin-top:6px">No rules yet.</div>')+
+      '<div class="hd-sum">'+hid.length+' of '+CP_DOCS.length+' documents hidden'+(hid.length?' · <button type="button" class="lnk" style="font-size:13px" onclick="HIDE.show=!HIDE.show;draw()">'+(HIDE.show?'Hide list':'Show list')+'</button>':'')+'</div>'+
+      (HIDE.show && hid.length ? '<div class="hidlist">'+hid.map(esc).join('<br>')+'</div>' : '')+
+    '</div>'+
+    '<footer><button type="button" class="btn sec" onclick="closeHide()">Cancel</button><button type="button" class="btn pri" onclick="saveHide()">Save</button></footer>'+
+  '</div></div>';
+}
+function ruleType(v){ HIDE.p=v; var cur={p:HIDE.p, re:HIDE.re}, pv=document.getElementById('rule-prev'); if(pv) pv.innerHTML=previewLine(cur);
+  var btn=document.querySelector('.rule-add .btn'); if(btn) btn.disabled=!(cur.p && ruleMatches(cur)!==null); }
+function ruleRe(){ HIDE.re=!HIDE.re; draw(); var f=document.getElementById('rule-in'); if(f){ f.focus(); f.setSelectionRange(f.value.length,f.value.length); } }
+function addRule(){ var cur={p:HIDE.p, re:HIDE.re}; if(!cur.p || ruleMatches(cur)===null) return; HIDE.rules.push(cur); HIDE.p=''; HIDE.re=false; draw(); var f=document.getElementById('rule-in'); if(f) f.focus(); }
+function rmRule(i){ HIDE.rules.splice(i,1); draw(); }
+
+/* "Add more" pop-up: documents with their kits underneath; search (plain or regex), counts, selected only */
+var DOCPICK = null;
+function openDocs(){
+  var sel={}; Object.keys(S.photos.docSel).forEach(function(n){ sel[n]={off:(S.photos.docSel[n].off||[]).slice()}; });
+  DOCPICK = {sel:sel, open:{}, q:'', only:false};
+  draw(); setTimeout(function(){ var f=document.getElementById('dp-q'); if(f) f.focus(); }, 0);
+}
+function closeDocs(){ DOCPICK = null; draw(); }
+function norm(t){ return String(t).toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(.)\1+/g,'$1'); }   // "Aadhar" finds "Aadhaar"
+function dpSearchTest(){
+  if(!DOCPICK.q) return function(){ return true; };
+  var q=norm(DOCPICK.q); return function(n, kits){ return norm(n).indexOf(q)>=0 || kits.some(function(k){ return norm(k).indexOf(q)>=0; }); };
+}
+function dpPool(){   // what the pop-up offers: every document not hidden by a rule, plus anything already ticked
+  var hid=hiddenNames();
+  return CP_DOCS.filter(function(d){ return hid.indexOf(d[0])<0 || DOCPICK.sel[d[0]]; });
+}
+function dpDoc(n, on){ if(on) DOCPICK.sel[n]={off:[]}; else delete DOCPICK.sel[n]; draw(); }
+function dpKit(n, k, on){
+  var all=kitsOf(n), cur=DOCPICK.sel[n] || {off:all.slice()}, off=cur.off.slice(), i=off.indexOf(k);
+  if(on && i>=0) off.splice(i,1); if(!on && i<0) off.push(k);
+  if(off.length>=all.length) delete DOCPICK.sel[n]; else DOCPICK.sel[n]={off:off};
+  draw();
+}
+function dpOpen(n){ DOCPICK.open[n]=!DOCPICK.open[n]; draw(); }
+function dpSearch(v){ DOCPICK.q=v; drawKeep('dp-q'); }
+function drawKeep(id){ var lst=document.querySelector('.dp-list'), st=lst?lst.scrollTop:0; draw(); var f=document.getElementById(id); if(f){ f.focus(); f.setSelectionRange(f.value.length,f.value.length); } var l2=document.querySelector('.dp-list'); if(l2) l2.scrollTop=st; }
+function saveDocs(){ S.photos.docSel = DOCPICK.sel; syncDocTypes(); delete ERR['photos.documentTypes']; DOCPICK = null; draw(); }
+var I_CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function docDialog(){
+  if(DOCPICK===null) return '';
+  var pool=dpPool(), test=dpSearchTest(), n=Object.keys(DOCPICK.sel).length, hidN=CP_DOCS.length-pool.length;
+  var rows = pool.filter(function(d){ return test(d[0], d[1]) && (!DOCPICK.only || DOCPICK.sel[d[0]]); }).sort(function(a,b){ return a[0].localeCompare(b[0]); });
+  var list = rows.length ? rows.map(function(d){
+    var name=d[0], kits=d[1], cur=DOCPICK.sel[name], off=cur?cur.off:[], partial=cur && off.length>0, open=!!DOCPICK.open[name];
+    var kitBtn = kits.length>1
+      ? '<button type="button" class="dp-kits" aria-expanded="'+open+'" onclick="dpOpen(\''+jsq(name)+'\')">'+(partial?(kits.length-off.length)+' of '+kits.length+' kits':kits.length+' kits')+I_CHEV+'</button>'
+      : '<span class="dp-kits one">'+esc(kits[0])+'</span>';
+    return '<div class="dp-row"><label class="cb"><input type="checkbox" '+(cur?'checked':'')+(partial?' data-ind="1"':'')+' onchange="dpDoc(\''+jsq(name)+'\',this.checked)">'+esc(name)+'</label>'+kitBtn+'</div>'+
+      (open && kits.length>1 ? '<div class="dp-sub">'+kits.map(function(k){ var on=!!cur && off.indexOf(k)<0;
+        return '<label class="cb"><input type="checkbox" '+(on?'checked':'')+' onchange="dpKit(\''+jsq(name)+'\',\''+jsq(k)+'\',this.checked)">'+esc(k)+'</label>'; }).join('')+'</div>' : '');
+  }).join('') : '<div class="dp-empty">'+(DOCPICK.only&&!DOCPICK.q?'No documents selected yet.':'No documents match “'+esc(DOCPICK.q)+'”.')+'</div>';
+  return '<div class="scrim" onclick="if(event.target===this)closeDocs()"><div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="dlg-t">'+
+    '<header><h2 id="dlg-t">Add documents</h2><div class="hd-r"><button type="button" class="hd-btn" onclick="openHide()">'+I_EYEOFF+'Hide documents'+(S.photos.hideRules.length?' ('+S.photos.hideRules.length+')':'')+'</button><button type="button" class="x" onclick="closeDocs()" aria-label="Close">&#10005;</button></div></header>'+
+    '<div class="dbody"><p class="hint" style="margin:0 0 12px">Documents collected in Candidate Portal kits. Tick a document to compare it in every kit that collects it, or open it to choose kits.</p>'+
+      '<div class="rx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A97A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'+
+        '<input id="dp-q" type="text" placeholder="Search documents or kits" value="'+esc(DOCPICK.q)+'" oninput="dpSearch(this.value)"></div>'+
+      '<div class="dp-meta"><span>'+(DOCPICK.q||DOCPICK.only?'Showing '+rows.length+' of '+pool.length:pool.length+' documents')+(hidN?' · '+hidN+' hidden by rules':'')+'</span>'+
+        '<label class="cb"><input type="checkbox" '+(DOCPICK.only?'checked':'')+' onchange="DOCPICK.only=this.checked;drawKeep(\'dp-q\')">Selected only ('+n+')</label></div>'+
+      '<div class="dp-list">'+list+'</div></div>'+
+    '<footer><button type="button" class="btn sec" onclick="closeDocs()">Cancel</button><button type="button" class="btn pri" onclick="saveDocs()">Save'+(n?' ('+n+')':'')+'</button></footer>'+
+  '</div></div>';
+}
+function secMatch(){
+  return '<h2 class="sec-title">Match rules</h2>'+info('A similarity score (0 to 100) is generated for each comparison. These thresholds decide Match, Needs review and Not a match.')+
+    '<div class="block"><h3>'+(S.enabled ? ((S.interviewCheck && S.ix.method==='rh' && S.photos.interviews)?'Photos (application and interview)':'Photos (application)') : 'Interview photos vs the application photo')+'</h3><div class="grid2">'+num('thresholds.photoMatch','Match at or above (0-100)',0,100)+num('thresholds.photoReview','Needs review at or above (0-100)',0,100)+'</div>'+
+      '<div class="hint">Below '+esc(S.thresholds.photoReview)+' is Not a match.</div></div>'+
+    (!S.enabled ? '' : '<div class="block"><h3>Identity documents</h3><div class="grid2">'+num('thresholds.docMatch','Match at or above (0-100)',0,100)+num('thresholds.docReview','Needs review at or above (0-100)',0,100)+'</div>'+
+      '<div class="hint">Document photos are small and printed, so they usually score lower. Below '+esc(S.thresholds.docReview)+' is Not a match.</div></div>');
+}
+function secUpload(){
+  return '<h2 class="sec-title">Photo upload</h2>'+info('How recruiters add the candidate photo.')+
+    toggle('upload.allowCamera','Allow taking a photo with the camera','Shown on phones and tablets.')+
+    toggle('upload.allowFile','Allow uploading a photo from the device')+
+    (ERR['upload.source']?'<div class="err">'+ERR['upload.source']+'</div>':'');
+}
+function secReverify(){
+  return '<h2 class="sec-title">New checks</h2>'+info('When a report goes out of date, the recruiter runs a new check. The old report is kept as a previous version.')+
+    '<div class="block"><h3>Mark a report out of date when a photo on the profile is <span class="req">*</span></h3><div class="cbs col">'+
+      [['replaced','Replaced'],['deleted','Deleted'],['added','Added']].map(function(x){ return '<label class="cb"><input type="checkbox" '+(S.reverify.outdatedOn[x[0]]?'checked':'')+' onchange="set(\'reverify.outdatedOn.'+x[0]+'\',this.checked);draw()">'+x[1]+'</label>'; }).join('')+
+      '</div>'+(ERR.outdated?'<div class="err">'+ERR.outdated+'</div>':'')+'</div>'+
+    toggle('reverify.requireReason','Ask for a reason when running a new check','The reason is saved in Activity.')+
+    '<div class="block"><h3>Notify when a report goes out of date</h3><div class="lbl">Select role:</div>'+cbList('reverify.notify.roles', IDV_ROLES)+
+      '<div class="lbl" style="margin-top:14px">Notify specific users:</div>'+chips('reverify.notify.users','Type email...','email')+'</div>';
+}
+var RS_MAX=60, RS_DRAG=null;
+function rsList(key, title, hint){
+  var list=S.reasons[key];
+  var grip='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+  return '<div class="block"><h3 style="margin-bottom:'+(hint?'2px':'8px')+'">'+title+'</h3>'+(hint?'<div class="hint" style="margin:0">'+hint+'</div>':'')+
+    '<div class="rs-list" ondragover="event.preventDefault()">'+list.map(function(r,i){
+      var bad=ERR['reasons.'+key+'.'+i];
+      return '<div class="rs-row'+(bad?' bad':'')+'" draggable="true" ondragstart="rsStart(event,\''+key+'\','+i+')" ondragend="rsEnd()" ondragover="rsOver(event,this)" ondragleave="this.classList.remove(\'over\')" ondrop="rsDrop(event,\''+key+'\','+i+')">'+
+        '<span class="rs-grip" title="Drag to reorder">'+grip+'</span>'+
+        '<input type="text" maxlength="'+RS_MAX+'" value="'+esc(r)+'" aria-label="Reason '+(i+1)+'" placeholder="Type a reason" oninput="S.reasons[\''+key+'\']['+i+']=this.value" onchange="draw()">'+
+        '<button type="button" class="rm" aria-label="Remove reason" onclick="rsRemove(\''+key+'\','+i+')">&#10005;</button></div>'+
+        (bad?'<div class="err" style="margin:-4px 0 0 32px">'+bad+'</div>':'');
+    }).join('')+
+    '<div class="rs-row fixed"><span class="rs-grip" aria-hidden="true"></span><span class="t">Other</span><span class="n">Always last · asks for a note</span></div></div>'+
+    (ERR['reasons.'+key]?'<div class="err">'+ERR['reasons.'+key]+'</div>':'')+
+    (list.length<10?'<button type="button" class="addmore" onclick="rsAdd(\''+key+'\')">+ Add reason</button>':'<div class="hint">Up to 10 reasons.</div>')+
+  '</div>';
+}
+function rsAdd(key){ S.reasons[key].push(''); draw(); var ins=document.querySelectorAll('.rs-list')[key==='notmatch'?0:1].querySelectorAll('input'); if(ins.length) ins[ins.length-1].focus(); }
+function rsRemove(key,i){ S.reasons[key].splice(i,1); Object.keys(ERR).forEach(function(k){ if(k.indexOf('reasons.'+key)===0) delete ERR[k]; }); draw(); }
+function rsStart(e,key,i){ RS_DRAG={key:key,i:i}; e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',String(i)); }catch(x){} e.currentTarget.classList.add('drag'); }
+function rsEnd(){ RS_DRAG=null; Array.prototype.forEach.call(document.querySelectorAll('.rs-row'),function(r){ r.classList.remove('drag','over'); }); }
+function rsOver(e,el){ if(!RS_DRAG) return; e.preventDefault(); el.classList.add('over'); }
+function rsDrop(e,key,to){ e.preventDefault(); if(!RS_DRAG || RS_DRAG.key!==key) return rsEnd(); var a=S.reasons[key], it=a.splice(RS_DRAG.i,1)[0]; a.splice(to,0,it); RS_DRAG=null; draw(); }
+function secReasons(){
+  return '<h2 class="sec-title">Review reasons</h2>'+info('Set the reasons recruiters can pick for <b>Not a match</b> and <b>Can’t confirm</b>.')+
+    rsList('notmatch','Not a match')+
+    rsList('ignore','Can’t confirm')+
+    '<div class="hint" style="margin-top:6px">Changes apply to new reviews. Reports already submitted keep the reason they were given.</div>';
+}
+function secReport(){
+  return '<h2 class="sec-title">Report</h2>'+info('How the identity check report shows times.')+
+    '<div class="block"><h3>Company timezone <span class="req">*</span></h3><div class="fld"><select onchange="set(\'report.timezone\',this.value);draw()">'+
+      IDV_TIMEZONES.map(function(z){ return '<option value="'+z[0]+'" '+(S.report.timezone===z[0]?'selected':'')+'>'+esc(z[1])+'</option>'; }).join('')+'</select></div>'+
+      '<div class="hint">Every time on the report is shown in this timezone, for everyone who opens or downloads it.</div></div>';
+}
+
+/* ---------- validate + save ---------- */
+function validateBase(){
+  ERR={}; var first=null; function bad(k,msg,sec){ ERR[k]=msg; if(!first) first=sec; }
+  ['notmatch','ignore'].forEach(function(key){
+    var a=S.reasons[key], seen={};
+    a.forEach(function(r,i){ var t=String(r||'').trim(), low=t.toLowerCase();
+      if(!t) bad('reasons.'+key+'.'+i,'Type a reason, or remove this row.','reasons');
+      else if(low==='other') bad('reasons.'+key+'.'+i,'“Other” is already the last option.','reasons');
+      else if(seen[low]) bad('reasons.'+key+'.'+i,'This reason is already in the list.','reasons');
+      seen[low]=1; a[i]=t; });
+    if(!a.length) bad('reasons.'+key,'Add at least one reason besides Other.','reasons');
+  });
+  if(S.interviewCheck){ var X=S.ix;
+    if(X.method==='rh'){ if(!X.rounds.length) bad('ix.rounds','Select at least one round.','interview');
+      ['match','review'].forEach(function(k){ var v=X[k]; if(v===''||isNaN(v)||v<0||v>100) bad('ix.'+k,'Enter a number from 0 to 100.','interview'); });
+      if(!ERR['ix.match'] && !ERR['ix.review'] && !(X.match>X.review)) bad('ix.review','Must be lower than the Match threshold.','interview'); }
+    else { if(!X.shRounds.length) bad('ix.shRounds','Select at least one round.','interview');
+      if(X.shMatch===''||isNaN(X.shMatch)||X.shMatch<0||X.shMatch>100) bad('ix.shMatch','Enter a number from 0 to 100.','interview');
+      if(X.integ && (X.integScore===''||isNaN(X.integScore)||X.integScore<1||X.integScore>10)) bad('ix.integScore','Enter a number from 1 to 10.','interview'); } }
+  if(S.enabled){
+    if(!S.rounds.length) bad('rounds','Select at least one round.','basic');
+    ['run'].forEach(function(k){ var a=S.access[k]; if(!a.roles.length && !a.users.length) bad('access.'+k,'Select at least one role or add a user.','basic'); });
+  }
+  if(S.enabled && !S.photos.application && !(S.interviewCheck && S.ix.method==='rh' && S.photos.interviews) && !S.photos.documents) bad('photos','Turn on at least one kind of photo to compare.','photos');
+  if(S.enabled && S.photos.documents && !S.photos.documentTypes.length) bad('photos.documentTypes','Add at least one document type.','photos');
+  [['photoMatch','photoReview'],['docMatch','docReview']].forEach(function(p){
+    var m=S.thresholds[p[0]], r=S.thresholds[p[1]];
+    [p[0],p[1]].forEach(function(k){ var v=S.thresholds[k]; if(v===''||isNaN(v)||v<0||v>100) bad('thresholds.'+k,'Enter a number from 0 to 100.','match'); });
+    if(!ERR['thresholds.'+p[0]] && !ERR['thresholds.'+p[1]] && !(m>r)) bad('thresholds.'+p[1],'Must be lower than the Match threshold.','match');
+  });
+  if(!S.upload.allowCamera && !S.upload.allowFile) bad('upload.source','Allow at least one way to add the photo.','upload');
+  var o=S.reverify.outdatedOn; if(!o.replaced && !o.deleted && !o.added) bad('outdated','Select at least one.','reverify');
+  return first;
+}
+function submit(){
+  var sec=validate();
+  if(sec){ SEC=sec; draw(); toast('Some settings need attention','Fix the highlighted fields and submit again.',true); return; }
+  if(idvSave(S)){ toast('Settings saved','The identity check now uses these settings.'); } else { toast('Couldn’t save','Your browser blocked saving these settings.',true); }
+  draw();
+}
+function resetReasons(){ S.reasons=idvMerge(IDV_DEFAULTS.reasons,null); Object.keys(ERR).forEach(function(k){ if(k.indexOf('reasons.')===0) delete ERR[k]; }); draw(); toast('Review reasons reset to defaults','Submit to save them.'); }
+function resetDefaults(){ S.thresholds=idvMerge(IDV_DEFAULTS.thresholds,null); Object.keys(ERR).forEach(function(k){ if(k.indexOf('thresholds.')===0) delete ERR[k]; }); draw(); toast('Match rules reset to defaults','Submit to save them.'); }
+var _tt;
+function toast(t,m,bad){
+  var el=document.getElementById('toast'); clearTimeout(_tt);
+  el.innerHTML='<div class="toaster'+(bad?' bad':'')+'" role="status"><span class="ti">'+(bad?'!':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>')+'</span><div><div class="tt">'+esc(t)+'</div><div class="tm">'+esc(m)+'</div></div></div>';
+  _tt=setTimeout(function(){ el.innerHTML=''; }, 4500);
+}
+
+function draw(){
+  var y=window.scrollY;
+  if(!secOn([SEC])) SEC='basic';
+  document.getElementById('side').innerHTML=sideHtml();
+  var body={basic:secBasic,interview:secInterview,offer:secOffer,photos:secPhotos,match:secMatch,reasons:secReasons,upload:secUpload,reverify:secReverify,report:secReport}[SEC]||secBasic;
+  document.getElementById('card').innerHTML=body()+
+    '<div class="foot">'+(SEC==='match'||SEC==='reasons'?'<button type="button" class="lnk" onclick="'+(SEC==='reasons'?'resetReasons()':'resetDefaults()')+'">Reset to defaults</button>':'<span></span>')+'<button type="button" class="btn pri" onclick="submit()">Submit</button></div>'+docDialog()+hideDialog();
+  Array.prototype.forEach.call(document.querySelectorAll('input[data-ind]'), function(el){ el.indeterminate=true; });
+  window.scrollTo(0,y);
+}
+function go(k){ SEC=k; try{ history.replaceState(null,'','#'+k); }catch(e){} draw(); window.scrollTo(0,0); }
+
+/* MOCK v2: two checks in the left menu, each set up on one page */
+SECTIONS = [['int','Interview impersonation check'],['onb','Onboarding impersonation check']];
+SEC = (location.hash==='#onb') ? 'onb' : 'int';
+function secOn(){ return true; }
+function sideHtml(){ return SECTIONS.map(function(x){ var on = x[0]==='int' ? S.interviewCheck : S.enabled;
+  return '<button type="button" role="tab" aria-selected="'+(x[0]===SEC)+'" class="ck'+(x[0]===SEC?' on':'')+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span><span class="pill'+(on?' y':'')+'">'+(on?'On':'Off')+'</span></button>'; }).join(''); }
+function head(path, title, desc){
+  return '<div class="hd"><div><h2 class="sec-title">'+title+'</h2><div class="hd-d">'+desc+'</div></div>'+
+    '<label class="tg"><input type="checkbox" '+(get(path)?'checked':'')+' onchange="set(\''+path+'\',this.checked);draw()" aria-label="Turn on '+esc(title)+'"><span></span></label></div>';
+}
+function grp(title, body, extra){ return '<section class="grp"><div class="gh"><h3>'+title+'</h3>'+(extra||'')+'</div>'+body+'</section>'; }
+function strip(html){ return html.replace(/^<h2 class="sec-title">[\s\S]*?<\/h2>/,''); }
+function errOf(k){ return ERR[k] ? '<div class="err">'+ERR[k]+'</div>' : ''; }
+/* Interview rounds flow down: "Rounds where this applies" offers only the rounds ticked under Interview rounds. */
+var SUB_OF = {'ix.photoRounds':'ix.rounds', 'ix.videoRounds':'ix.rounds', 'ix.shSchedRounds':'ix.shRounds'};
+function picked(top){ var sel=get(top)||[]; return IDV_INTERVIEW_ROUNDS.filter(function(r){ return sel.indexOf(r)>=0; }); }
+function pruneRounds(){ Object.keys(SUB_OF).forEach(function(sub){ var keep=picked(SUB_OF[sub]); set(sub, (get(sub)||[]).filter(function(r){ return keep.indexOf(r)>=0; })); }); }
+function roundsIn(path, label){
+  var opts = SUB_OF[path] ? picked(SUB_OF[path]) : IDV_INTERVIEW_ROUNDS;
+  return '<div class="lbl">'+label+' <span class="req">*</span></div>'+
+    (opts.length ? cbList(path, opts) : '<div class="hint" style="margin-top:6px">Select interview rounds above first.</div>')+errOf(path);
+}
+function secIntOld(){
+  var X=S.ix, h=head('interviewCheck','Interview impersonation check','Compares photos from interview recordings with the candidate’s uploaded photos and flags possible impersonators.');
+  if(!S.interviewCheck) return h;
+  h += grp('Run the check with', '<div class="cbs col" style="margin-top:4px">'+
+    '<label class="cb"><input type="radio" name="meth" '+(X.method==='rh'?'checked':'')+' onchange="set(\'ix.method\',\'rh\');draw()">RippleHire engine</label>'+
+    '<div class="hint" style="margin:-6px 0 0 25px">Compares the application photo with photos captured from interview recordings.</div>'+
+    '<label class="cb"><input type="radio" name="meth" '+(X.method==='shield'?'checked':'')+' onchange="set(\'ix.method\',\'shield\');draw()">Shield (WeCP)</label>'+
+    '<div class="hint" style="margin:-6px 0 0 25px">Compares a live photo with the interview recording and scores integrity.</div></div>');
+  if(X.method==='shield'){
+    h += grp('Interview rounds', roundsIn('ix.shRounds','Run the impersonation check in these rounds')+errOf('ix.shRounds'));
+    h += grp('Photo requirements', toggle('ix.shSched','Allow scheduling interview only after live photo is submitted')+
+      (X.shSched ? '<div class="sub">'+roundsIn('ix.shSchedRounds','Rounds where this applies')+'</div>' : ''));
+  } else {
+    h += grp('Interview rounds', roundsIn('ix.rounds','Run the impersonation check in these rounds')+errOf('ix.rounds'));
+    h += grp('Photo and video requirements',
+      toggle('ix.photo','Request photo from the candidate','If the application has no photo, candidates receive a link to upload one.')+
+      (X.photo ? '<div class="sub">'+toggle('ix.photoSched','Allow scheduling interview only after photo is available')+(X.photoSched?roundsIn('ix.photoRounds','Rounds where this applies'):'')+'</div>' : '')+
+      toggle('ix.video','Request video from the candidate','Candidates receive a link to record a short video, which is compared with their interview recording.')+
+      (X.video ? '<div class="sub">'+toggle('ix.videoSched','Allow scheduling interview only after video is available')+(X.videoSched?roundsIn('ix.videoRounds','Rounds where this applies'):'')+'</div>' : ''));
+  }
+  h += grp('Offer permissions and exceptions', toggle('ix.ipv','Allow recruiters to make offers only to candidates who are cleared in the interview impersonation check',
+      'Only candidates who meet the minimum match score'+(X.method==='shield'&&X.integ&&X.integOffer?' and the minimum integrity score':'')+' are considered cleared.')+
+    (X.ipv ? toggle('ix.override','Allow specific recruiters to override offer restrictions and make an offer')+
+      (X.override ? '<div class="sub"><div class="lbl">Recruiters</div>'+chips('ix.emails','Type email...','email')+'</div>' : '') : ''));
+  h += advHtml();
+  return h;
+}
+function secOnb(){
+  var h=head('enabled','Onboarding impersonation check','Compares the onboarding photo with the candidate’s earlier photos and flags possible impersonators.');
+  if(!S.enabled) return h;
+  h += grp('Rounds and access', '<div class="lbl'+(ERR.rounds?' bad-l':'')+'" style="margin-top:12px">Run the impersonation check in these rounds <span class="req">*</span></div>'+cbList('rounds', IDV_ROUNDS)+errOf('rounds')+
+    '<div class="lbl'+(ERR['access.run']?' bad-l':'')+'" style="margin-top:22px">Select who can run checks <span class="req">*</span></div>'+cbList('access.run.roles', IDV_ROLES)+
+    '<div class="lbl" style="margin-top:14px">Allow specific users</div>'+chips('access.run.users','Type email...','email')+errOf('access.run'));
+  h += grp('Photos to compare', strip(secPhotos()));
+  h += grp('Match rules', strip(secMatch()), '<button type="button" class="lnk" onclick="resetDefaults()">Reset to defaults</button>');
+  h += grp('Review reasons', strip(secReasons()), '<button type="button" class="lnk" onclick="resetReasons()">Reset to defaults</button>');
+  return h;
+}
+function submit(){
+  var sec=validate();
+  if(sec){ SEC = sec==='interview' ? 'int' : 'onb'; draw(); var e=document.querySelector('#card .err'); if(e) e.scrollIntoView({block:'center'});
+    toast('Some settings need attention','Fix the highlighted fields and submit again.',true); return; }
+  if(idvSave(S)){ toast('Settings saved','Impersonation Verification now uses these settings.'); } else { toast('Couldn’t save','Your browser blocked saving these settings.',true); }
+  draw();
+}
+function draw(){
+  var y=window.scrollY;
+  document.getElementById('side').innerHTML=sideHtml();
+  document.getElementById('card').innerHTML=(SEC==='onb'?secOnb():secInt())+
+    '<div class="foot"><span></span><button type="button" class="btn pri" onclick="submit()">Submit</button></div>'+docDialog()+hideDialog();
+  Array.prototype.forEach.call(document.querySelectorAll('input[data-ind]'), function(el){ el.indeterminate=true; });
+  window.scrollTo(0,y);
+}
+
+/* Engine choice (decided 2026-11-23, layout A): RH Impersonation and Shield Impersonation as two toggles, only one on.
+   Shield shows only when it is enabled for the company in another admin setting. */
+var COMPANY_HAS_SHIELD = true, DLG = null;
+S.ix.rhOn = !!S.interviewCheck; S.ix.shOn = false;
+function engOn(){ return S.ix.rhOn || (COMPANY_HAS_SHIELD && S.ix.shOn); }
+function engFlip(key, on){
+  var other = key==='rhOn' ? 'shOn' : 'rhOn';
+  if(on && COMPANY_HAS_SHIELD && S.ix[other]){
+    DLG = key==='shOn'
+      ? ['Turn on Shield Impersonation?','To turn on Shield Impersonation, first turn off RH Impersonation. Only one can be on at a time.']
+      : ['Turn on RH Impersonation?','To turn on RH Impersonation, first turn off Shield Impersonation. Only one can be on at a time.'];
+    draw(); return; }
+  S.ix[key] = on; draw(); }
+function engRow(key, label, desc){
+  return '<div class="row"><div><div class="t">'+label+'</div><div class="hint" style="margin-top:4px">'+desc+'</div></div>'+
+    '<label class="tg"><input type="checkbox" '+(S.ix[key]?'checked':'')+' onchange="engFlip(\''+key+'\',this.checked)" aria-label="'+esc(label)+'"><span></span></label></div>';
+}
+function secInt(){
+  var X = S.ix;
+  var h = '<h2 class="sec-title">Interview impersonation check</h2><div class="hd-d">Compares photos from interview recordings with the candidate’s uploaded photos and flags possible impersonators.</div><div class="engs">'+
+    engRow('rhOn','RH Impersonation','Uses the candidate’s application photo for comparison.')+
+    (COMPANY_HAS_SHIELD ? engRow('shOn','Shield Impersonation','Uses a live photo for comparison and adds an integrity score.') : '')+'</div>';
+  if(!engOn()) return h;
+  X.method = (COMPANY_HAS_SHIELD && X.shOn) ? 'shield' : 'rh';
+  var old = secIntOld(), k = old.indexOf('<section class="grp">'); k = old.indexOf('<section class="grp">', k+1);   // skip the old header and the old "Run the check with" group
+  return h + old.slice(k);
+}
+function dlgHtml(){ return DLG ? '<div class="scrim" onclick="if(event.target===this){DLG=null;draw()}"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><header><h2 id="dt">'+DLG[0]+'</h2><button type="button" class="x" onclick="DLG=null;draw()" aria-label="Close">&#10005;</button></header><div class="dbody"><p style="margin:0;color:#5A6473;line-height:1.5">'+DLG[1]+'</p></div><footer><button type="button" class="btn pri" onclick="DLG=null;draw()">Okay</button></footer></div></div>' : ''; }
+function draw(){
+  var y = window.scrollY;
+  S.interviewCheck = engOn(); pruneRounds();
+  document.getElementById('side').innerHTML = sideHtml();
+  document.getElementById('card').innerHTML = (SEC==='onb'?secOnb():secInt())+
+    '<div class="foot"><span></span><button type="button" class="btn pri" onclick="submit()">Submit</button></div>'+docDialog()+hideDialog()+dlgHtml();
+  Array.prototype.forEach.call(document.querySelectorAll('input[data-ind]'), function(el){ el.indeterminate=true; });
+  window.scrollTo(0,y);
+}
+
+function validate(){
+  var first = validateBase(), X = S.ix;
+  function bad(k,msg){ ERR[k]=msg; if(!first) first='interview'; }
+  if(S.interviewCheck){
+    if(X.method==='rh'){
+      if(X.photo && X.photoSched && !X.photoRounds.length) bad('ix.photoRounds','Select at least one round.');
+      if(X.video && X.videoSched && !X.videoRounds.length) bad('ix.videoRounds','Select at least one round.');
+    } else if(X.shSched && !X.shSchedRounds.length) bad('ix.shSchedRounds','Select at least one round.');
+  }
+  return first;
+}
+
+/* Interview rounds as multi-select dropdowns (same control as AI Impersonation Setup). Mock round names. */
+IDV_INTERVIEW_ROUNDS = ['Interview 1','Technical 1','Technical 2','HR round','Managerial round'];
+S.ix.rounds = ['Interview 1','Technical 1','Technical 2']; S.ix.photoRounds = ['Technical 1','Technical 2']; S.ix.videoRounds = [];
+S.ix.shRounds = ['Interview 1','Technical 1']; S.ix.shSchedRounds = ['Technical 1'];
+var OPEN = null;
+var CARET = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function roundsIn(path, label){
+  var opts = SUB_OF[path] ? picked(SUB_OF[path]) : IDV_INTERVIEW_ROUNDS, cur = get(path)||[];
+  var shown = IDV_INTERVIEW_ROUNDS.filter(function(r){ return cur.indexOf(r)>=0; });
+  var bad = ERR[path] && opts.length;   // when nothing is picked above, the error belongs to the field above
+  return '<div class="ms'+(bad?' bad':'')+'"><div class="lbl">'+label+' <span class="req">*</span></div>'+
+    (!opts.length ? '<div class="hint" style="margin-top:6px">Select interview rounds above first.</div>' :
+      '<button type="button" class="ms-f" aria-haspopup="listbox" aria-expanded="'+(OPEN===path)+'" onclick="msToggle(\''+path+'\')">'+
+        (shown.length ? '<span>'+esc(shown.join(', '))+'</span>' : '<span class="ph2">Select rounds</span>')+CARET+'</button>'+
+      (OPEN===path ? '<div class="ms-pop" role="listbox" aria-multiselectable="true">'+opts.map(function(r){
+        return '<label class="cb"><input type="checkbox" '+(cur.indexOf(r)>=0?'checked':'')+' onchange="msPick(\''+path+'\',\''+esc(r)+'\',this.checked)">'+esc(r)+'</label>'; }).join('')+'</div>' : ''))+
+    (SUB_OF[path] && bad ? errOf(path) : '')+'</div>';   // the top pickers already print their error after this
+}
+function msToggle(path){ OPEN = OPEN===path ? null : path; draw(); }
+/* Live validation, like today's tile: emptying a round picker shows the error straight away. */
+function msPick(path, r, on){
+  var a=(get(path)||[]).filter(function(x){ return x!==r; }); if(on) a.push(r); set(path, a);
+  if(a.length) delete ERR[path]; else ERR[path]='Select at least one round.';
+  var before={}; Object.keys(SUB_OF).forEach(function(sub){ before[sub]=(get(sub)||[]).length; });
+  pruneRounds();
+  Object.keys(SUB_OF).forEach(function(sub){ if(SUB_OF[sub]===path && before[sub] && !(get(sub)||[]).length) ERR[sub]='Select at least one round.'; });
+  draw(); }
+document.addEventListener('click', function(e){ if(OPEN && !e.target.closest('.ms')){ OPEN=null; draw(); } });
+document.addEventListener('keydown', function(e){ if(OPEN && e.key==='Escape'){ OPEN=null; draw(); } });
+
+/* Item 5, option 2: the minimum match score sits in a collapsed "Advanced settings" section at the bottom.
+   RH Impersonation gets one score (same idea as Shield's existing one). Shield's scores move here too. */
+var ADV = false, ADV_DEFAULTS = {match:85, shMatch:95, integScore:9};
+var I_CHEV_R = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function advErr(){ return ['ix.match','ix.shMatch','ix.integScore'].some(function(k){ return ERR[k]; }); }
+function advReset(){ var X=S.ix; if(X.method==='shield'){ X.shMatch=ADV_DEFAULTS.shMatch; X.integScore=ADV_DEFAULTS.integScore; } else X.match=ADV_DEFAULTS.match;
+  ['ix.match','ix.shMatch','ix.integScore'].forEach(function(k){ delete ERR[k]; }); draw(); toast('Advanced settings reset to defaults','Submit to save them.'); }
+function advHtml(){
+  if(advErr()) ADV = true;   // an error inside opens the section and keeps it open
+  var X=S.ix, open = ADV, sh = X.method==='shield';
+  var body = !open ? '' : '<div class="adv-b">'+
+    '<div class="row" style="padding-bottom:6px"><div><div class="t">Match score threshold</div><div class="hint" style="margin-top:4px">The score reflects how closely the candidate’s photos match their interview recording. Candidates below the threshold are flagged for review.</div></div></div>'+
+    '<div class="sub"><div class="grid2" style="margin-top:0">'+num(sh?'ix.shMatch':'ix.match','Minimum match score (0-100)',0,100)+'</div></div>'+
+    (sh ? toggle('ix.integ','Integrity score threshold','The integrity score is based on suspicious interview activity. Candidates meeting this threshold are cleared; others are flagged for recruiter review.')+
+      (X.integ ? '<div class="sub"><div class="grid2" style="margin-top:0">'+num('ix.integScore','Minimum integrity score (1-10)',1,10)+'</div>'+
+        '<label class="cb" style="margin-top:14px"><input type="checkbox" '+(X.integOffer?'checked':'')+' onchange="set(\'ix.integOffer\',this.checked);draw()">Enable offer creation only for candidates at or above the integrity threshold score.</label></div>' : '') : '')+
+    '<button type="button" class="lnk" style="margin-top:18px" onclick="advReset()">Reset to defaults</button></div>';
+  return '<section class="grp adv"><button type="button" class="adv-t" aria-expanded="'+open+'" onclick="ADV=!('+open+');draw()">'+
+    '<span class="adv-c">'+I_CHEV_R+'</span><span class="adv-h">Advanced settings</span></button>'+body+'</section>';
+}
+function validate(){
+  var first = validateBase(), X = S.ix;
+  delete ERR['ix.review'];   // the two-score "Needs review" rule is gone
+  function bad(k,msg){ ERR[k]=msg; }
+  if(S.interviewCheck){
+    if(X.method==='rh'){
+      if(X.photo && X.photoSched && !X.photoRounds.length) bad('ix.photoRounds','Select at least one round.');
+      if(X.video && X.videoSched && !X.videoRounds.length) bad('ix.videoRounds','Select at least one round.');
+    } else if(X.shSched && !X.shSchedRounds.length) bad('ix.shSchedRounds','Select at least one round.');
+  }
+  var keys = Object.keys(ERR);
+  if(!keys.length) return null;
+  return keys.some(function(k){ return k.indexOf('ix.')===0; }) ? 'interview' : (first && first!=='interview' ? first : 'basic');
+}
+draw();
+</script>
+
+<script>
+/* Chosen 2026-11-25: one toggle beside the heading turns the interview check on; an Engine dropdown picks RH or Shield. */
+var ENG_NAME = {rh:'RH Impersonation', shield:'Shield Impersonation'};
+var ENG_DESC = {rh:'Uses the candidate\u2019s application photo for comparison.', shield:'Uses a live photo for comparison and adds an integrity score.'};
+if(S.ix.on===undefined) S.ix.on = !!S.interviewCheck; if(!S.ix.eng) S.ix.eng = S.ix.shOn ? 'shield' : 'rh';
+engOn = function(){ return !!S.ix.on; };
+function pickEng(v){ S.ix.eng = v; draw(); }
+secInt = function(){
+  var X = S.ix;
+  var h = head('ix.on','Interview impersonation check','Compares photos from interview recordings with the candidate\u2019s uploaded photos and flags possible impersonators.');
+  if(!X.on) return h;
+  if(!COMPANY_HAS_SHIELD) X.eng = 'rh';
+  X.method = X.eng;
+  if(COMPANY_HAS_SHIELD) h += '<section class="grp">'+
+    '<div class="ms ss"><div class="lbl">Run the check with <span class="req">*</span></div>'+
+    '<button type="button" class="ms-f" aria-haspopup="listbox" aria-expanded="'+(OPEN==='ix.eng')+'" onclick="msToggle(\'ix.eng\')"><span>'+ENG_NAME[X.eng]+'</span>'+CARET+'</button>'+
+    (OPEN==='ix.eng' ? '<div class="ms-pop" role="listbox">'+['rh','shield'].map(function(v){
+      return '<button type="button" role="option" aria-selected="'+(X.eng===v)+'" class="ss-o'+(X.eng===v?' sel':'')+'" onclick="OPEN=null;pickEng(\''+v+'\')">'+ENG_NAME[v]+'</button>'; }).join('')+'</div>' : '')+
+    '</div>'+
+    '<div class="hint">'+ENG_DESC[X.eng]+'</div></section>';
+  var old = secIntOld(), k = old.indexOf('<section class="grp">'); k = old.indexOf('<section class="grp">', k+1);
+  return h + old.slice(k);
+};
+draw();
+</script>
+<style>
+  .ss{max-width:380px}
+  .ss .ms-pop{padding:0;border:1px solid rgba(0,0,0,.15);margin-top:4px}
+  .ss-o{display:block;width:100%;border:0;background:none;text-align:left;padding:12px;font:inherit;font-size:14px;color:#2A2A2A;cursor:pointer}
+  .ss-o:hover,.ss-o.sel{background:#F9F9F9}
+  .ss-o.sel{color:#0076FB}
+  .ss-o:focus-visible{outline:2px solid #0076FB;outline-offset:-2px}
+</style>
+
+<script>
+/* Onboarding rounds: live error the moment the last round is unticked (same as the interview round pickers). */
+var _flipBase = flip;
+flip = function(path, v, on){ _flipBase(path, v, on); if(path==='rounds' && !(get('rounds')||[]).length){ ERR.rounds='Select at least one round.'; draw(); } };
+</script>
+<style>
+</style>
+
+<script>
+/* Onboarding access: live error once no role is ticked and no user is added. */
+function accessLive(){ var a=S.access.run; if(!a.roles.length && !a.users.length) ERR['access.run']='Select at least one role or add a user.'; else delete ERR['access.run']; }
+var _flipAcc = flip;
+flip = function(path, v, on){ _flipAcc(path, v, on); if(path==='access.run.roles'){ accessLive(); draw(); } };
+var _rmAcc = rmChip;
+rmChip = function(path, i){ _rmAcc(path, i); if(path==='access.run.users'){ accessLive(); draw(); } };
+var _addAcc = chipAdd;
+chipAdd = function(el, path, kind, refocus){ _addAcc(el, path, kind, refocus); if(path==='access.run.users' && S.access.run.users.length){ delete ERR['access.run']; draw();
+  if(refocus){ var inp=document.querySelector('.chips input[onkeydown*="'+path+'"]'); if(inp) inp.focus(); } } };
+</script>
+
+<script>
+/* Keep the chosen engine in sync on every page, so the Onboarding page knows whether interview photos exist. */
+var _drawEngSync = draw;
+draw = function(){ if(!COMPANY_HAS_SHIELD) S.ix.eng = 'rh'; S.ix.method = S.ix.eng; _drawEngSync(); };
+draw();
+</script>
+
+<script>
+/* Onboarding: Match rules move into a collapsed "Advanced settings" section at the bottom (same pattern as the interview check). */
+var ONB_ADV = false;
+function onbAdvErr(){ return Object.keys(ERR).some(function(k){ return k.indexOf('thresholds.')===0; }); }
+function onbAdvReset(){ S.thresholds=idvMerge(IDV_DEFAULTS.thresholds,null); Object.keys(ERR).forEach(function(k){ if(k.indexOf('thresholds.')===0) delete ERR[k]; }); draw(); toast('Advanced settings reset to defaults','Submit to save them.'); }
+function thRow(t, d){ return '<div class="row" style="padding-bottom:6px"><div><div class="t">'+t+'</div><div class="hint" style="margin-top:4px">'+d+'</div></div></div>'; }
+function onbAdvHtml(){
+  if(onbAdvErr()) ONB_ADV = true;
+  var open = ONB_ADV, P = S.photos, iv = S.interviewCheck && S.ix.method==='rh' && P.interviews;
+  var photoOn = P.application || iv, body = '';
+  if(open){
+    body = '<div class="adv-b">'+
+      (photoOn ? thRow('Photo match thresholds','Compares the onboarding photo with the candidate’s earlier photos. Candidates below the Needs review threshold are marked Not a match.')+
+        '<div class="sub"><div class="grid2" style="margin-top:0">'+num('thresholds.photoMatch','Match at or above (0-100)',0,100)+num('thresholds.photoReview','Needs review at or above (0-100)',0,100)+'</div></div>' : '')+
+      (P.documents ? thRow('Document match thresholds','Compares the onboarding photo with the photo on the candidate’s identity documents. Candidates below the Needs review threshold are marked Not a match.')+
+        '<div class="sub"><div class="grid2" style="margin-top:0">'+num('thresholds.docMatch','Match at or above (0-100)',0,100)+num('thresholds.docReview','Needs review at or above (0-100)',0,100)+'</div></div>' : '')+
+      '<button type="button" class="lnk" style="margin-top:18px" onclick="onbAdvReset()">Reset to defaults</button></div>';
+  }
+  return '<section class="grp adv"><button type="button" class="adv-t" aria-expanded="'+open+'" onclick="ONB_ADV=!('+open+');draw()">'+
+    '<span class="adv-c">'+I_CHEV_R+'</span><span class="adv-h">Advanced settings</span></button>'+body+'</section>';
+}
+var _secOnbBase = secOnb;
+secOnb = function(){
+  var h = _secOnbBase();
+  if(!S.enabled) return h;
+  var a = h.indexOf('<section class="grp"><div class="gh"><h3>Match rules</h3>');
+  if(a >= 0){ var b = h.indexOf('<section class="grp">', a+10); h = h.slice(0,a) + (b>=0 ? h.slice(b) : ''); }
+  return h + onbAdvHtml();
+};
+draw();
+</script>
+</body>
+</html>

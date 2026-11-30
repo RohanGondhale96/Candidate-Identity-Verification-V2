@@ -6,6 +6,21 @@ looks like an accident.
 > See `DECISIONS.md` for the chronological log — the research and discussions that led to each
 > change. This file is the current state; that one is the story.
 
+## Admin: Impersonation Verification page (2026-11-30)
+
+- New page `impersonation-verification.html` (live at `/impersonation-verification.html`). It is the all-in-one
+  admin tile, with a left menu for the **Interview impersonation check** and the **Onboarding impersonation check**.
+  The old `admin.html` (and the "Open settings" link from Verify identity) is unchanged for now.
+- Source of truth: `D:\Codebase\Joining day photo verification\identity-verification-onepage\index.html`, copied
+  here as is. Edit there, then copy over. Settings save in the browser (localStorage `idvOnePage`).
+- Interview: one toggle beside the heading, "Run the check with *" dropdown (RH Impersonation / Shield
+  Impersonation, hidden when the company has no Shield), rounds, photo and video requirements, offer permissions
+  and exceptions ("cleared" vocabulary), collapsed Advanced settings (match score, integrity score).
+- Onboarding: rounds and access with live errors, photos to compare, review reasons, collapsed Advanced settings
+  (photo and document match thresholds).
+- Admin-style toggles (thin track, #008000 on), RH Select dropdowns, no off messages, error labels stay grey.
+- Open item: one outcome vocabulary across both checks (cleared / flagged vs Match / Needs review / Not a match).
+
 ## Copy: photo-too-large message (2026-11-13)
 
 - A photo of 5 MB or more now says "This image is 5 MB or larger. Please upload a photo under 5 MB." (was "This
