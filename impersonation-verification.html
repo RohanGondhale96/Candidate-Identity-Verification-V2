@@ -244,6 +244,7 @@
   .grp .info svg{display:none}
   .grp .row{padding:14px 0}
   .grp .sub{padding-bottom:8px}
+  .grp .sub.flat{padding-left:0}
   .grp .block{padding:18px 0}
   .grp .block h3{font-size:15px;font-weight:500}
   .grp .info + .block{border-top:0;padding-top:10px}
@@ -757,9 +758,8 @@ function secIntOld(){
       toggle('ix.video','Request video from the candidate','Candidates receive a link to record a short video, which is compared with their interview recording.')+
       (X.video ? '<div class="sub">'+toggle('ix.videoSched','Allow scheduling interview only after video is available')+(X.videoSched?roundsIn('ix.videoRounds','Rounds where this applies'):'')+'</div>' : ''));
   }
-  h += grp('Offer permissions and exceptions', toggle('ix.ipv','Allow recruiters to make offers only to candidates who are cleared in the interview impersonation check',
-      'Only candidates who meet the minimum match score'+(X.method==='shield'&&X.integ&&X.integOffer?' and the minimum integrity score':'')+' are considered cleared.')+
-    (X.ipv ? toggle('ix.override','Allow specific recruiters to override offer restrictions and make an offer')+
+  h += grp('Offer permissions and exceptions', toggle('ix.ipv','Allow recruiters to make offers only to candidates who are cleared in the interview impersonation check')+
+    (X.ipv ? toggle('ix.override','Allow recruiters to override offer restrictions and make an offer','Lets the recruiters added below make an offer to candidates who are marked as a breach, once they have confirmed the candidate’s identity another way.')+
       (X.override ? '<div class="sub"><div class="lbl">Recruiters</div>'+chips('ix.emails','Type email...','email')+'</div>' : '') : ''));
   h += advHtml();
   return h;
@@ -879,12 +879,15 @@ var I_CHEV_R = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
 function advErr(){ return ['ix.match','ix.shMatch','ix.integScore'].some(function(k){ return ERR[k]; }); }
 function advReset(){ var X=S.ix; if(X.method==='shield'){ X.shMatch=ADV_DEFAULTS.shMatch; X.integScore=ADV_DEFAULTS.integScore; } else X.match=ADV_DEFAULTS.match;
   ['ix.match','ix.shMatch','ix.integScore'].forEach(function(k){ delete ERR[k]; }); draw(); toast('Advanced settings reset to defaults','Submit to save them.'); }
+/* The example follows the minimum match score set below it (85 when the field is empty or out of range). */
+function exMatch(v){ var m=Number(v); if(v==='' || !(m>=1 && m<=100)) m=85; m=Math.round(m);
+  return 'For example, if the minimum photo match score is '+m+' and the candidate scores '+Math.max(0,m-13)+', it will be marked as a breach.'; }
 function advHtml(){
   if(advErr()) ADV = true;   // an error inside opens the section and keeps it open
   var X=S.ix, open = ADV, sh = X.method==='shield';
   var body = !open ? '' : '<div class="adv-b">'+
-    '<div class="row" style="padding-bottom:6px"><div><div class="t">Match score threshold</div><div class="hint" style="margin-top:4px">The score reflects how closely the candidate’s photos match their interview recording. Candidates below the threshold are flagged for review.</div></div></div>'+
-    '<div class="sub"><div class="grid2" style="margin-top:0">'+num(sh?'ix.shMatch':'ix.match','Minimum match score (0-100)',0,100)+'</div></div>'+
+    '<div class="row" style="padding-bottom:6px"><div><div class="t">Photo match score</div><div class="hint" style="margin-top:4px">The score reflects how closely the candidate’s photos match with the person in the interview photos. '+exMatch(sh?X.shMatch:X.match)+'</div></div></div>'+
+    '<div class="sub flat"><div class="grid2" style="margin-top:0">'+num(sh?'ix.shMatch':'ix.match','Minimum photo match score (0-100)',0,100)+'</div></div>'+
     (sh ? toggle('ix.integ','Integrity score threshold','The integrity score is based on suspicious interview activity. Candidates meeting this threshold are cleared; others are flagged for recruiter review.')+
       (X.integ ? '<div class="sub"><div class="grid2" style="margin-top:0">'+num('ix.integScore','Minimum integrity score (1-10)',1,10)+'</div>'+
         '<label class="cb" style="margin-top:14px"><input type="checkbox" '+(X.integOffer?'checked':'')+' onchange="set(\'ix.integOffer\',this.checked);draw()">Enable offer creation only for candidates at or above the integrity threshold score.</label></div>' : '') : '')+
@@ -984,9 +987,9 @@ function onbAdvHtml(){
   if(open){
     body = '<div class="adv-b">'+
       (photoOn ? thRow('Photo match thresholds','Compares the onboarding photo with the candidate’s earlier photos. Candidates below the Needs review threshold are marked Not a match.')+
-        '<div class="sub"><div class="grid2" style="margin-top:0">'+num('thresholds.photoMatch','Match at or above (0-100)',0,100)+num('thresholds.photoReview','Needs review at or above (0-100)',0,100)+'</div></div>' : '')+
+        '<div class="sub flat"><div class="grid2" style="margin-top:0">'+num('thresholds.photoMatch','Match at or above (0-100)',0,100)+num('thresholds.photoReview','Needs review at or above (0-100)',0,100)+'</div></div>' : '')+
       (P.documents ? thRow('Document match thresholds','Compares the onboarding photo with the photo on the candidate’s identity documents. Candidates below the Needs review threshold are marked Not a match.')+
-        '<div class="sub"><div class="grid2" style="margin-top:0">'+num('thresholds.docMatch','Match at or above (0-100)',0,100)+num('thresholds.docReview','Needs review at or above (0-100)',0,100)+'</div></div>' : '')+
+        '<div class="sub flat"><div class="grid2" style="margin-top:0">'+num('thresholds.docMatch','Match at or above (0-100)',0,100)+num('thresholds.docReview','Needs review at or above (0-100)',0,100)+'</div></div>' : '')+
       '</div>';
   }
   return '<section class="grp adv"><div class="adv-hd"><button type="button" class="adv-t" aria-expanded="'+open+'" onclick="ONB_ADV=!('+open+');draw()">'+
