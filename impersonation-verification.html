@@ -438,12 +438,12 @@ function secOffer(){
       (S.ix.override ? '<div class="sub" style="padding-bottom:12px"><div class="lbl">Recruiters</div>'+chips('ix.emails','Type email...','email')+'</div>' : '') : '');
 }
 function secPhotos(){
-  return '<h2 class="sec-title">Photos to compare</h2>'+info('Select the photos to compare with the onboarding photo.')+
+  return '<h2 class="sec-title">Photos to compare</h2>'+info('Select the photos to compare with the photo taken during onboarding.')+
     toggle('photos.application','Application photo')+
     '<div class="block" style="padding:0;border:0"></div>'+
     (S.interviewCheck && S.ix.method==='rh' ? toggle('photos.interviews','Interview photos') : '')+
-    toggle('photos.documents','Identity documents')+
-    (S.photos.documents ? '<div style="padding-bottom:10px"><div class="lbl">Documents compared <span class="req">*</span></div>'+docRows()+
+    toggle('photos.documents','Onboarding documents')+
+    (S.photos.documents ? '<div style="padding-bottom:10px">'+docRows()+
       (ERR['photos.documentTypes']?'<div class="err">'+ERR['photos.documentTypes']+'</div>':'')+
       '<button type="button" class="addmore" onclick="openDocs()">+ Add more</button></div>' : '')+
     (ERR.photos?'<div class="err">'+ERR.photos+'</div>':'');
@@ -497,13 +497,15 @@ function hiddenNames(rules){
 }
 /* the document's type: Aadhaar for any Aadhaar upload, Identity document for the rest */
 function docKind(n){ return /^aadh?aa?r/i.test(n) ? 'Aadhaar' : 'Identity document'; }
+var RR_BIN_DOC='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 function docRows(){
   var names=Object.keys(S.photos.docSel).sort(function(a,b){ return a.localeCompare(b); });
-  if(!names.length) return '<div class="hint">No documents yet.</div>';
-  return '<div class="dtbl-w"><table class="dtbl"><thead><tr><th>Document</th><th>Type</th></tr></thead><tbody>'+
-    names.map(function(n){
-      return '<tr><td>'+esc(n)+'</td><td><span class="ty">'+docKind(n)+'</span></td></tr>'; }).join('')+
-  '</tbody></table></div>';
+  /* same table design as the review reasons tables; each row can be removed here, no need to open Add more */
+  var rows = names.length ? names.map(function(n){
+      return '<tr><td>'+esc(n)+'</td><td><span class="ty">'+docKind(n)+'</span></td>'+
+        '<td class="c-x"><button type="button" class="rr-ic" aria-label="Remove '+esc(n)+'" onclick="docAskDel(\''+jsq(n)+'\')">'+RR_BIN_DOC+'</button></td></tr>'; }).join('')
+    : '<tr class="rr-empty"><td colspan="3">No documents yet. Select Add more to pick one.</td></tr>';
+  return '<div class="rr-tw" style="margin-top:8px"><table class="rr-t"><thead><tr><th>Document</th><th>Type</th><th class="c-x"></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 function dropDoc(n){ delete S.photos.docSel[n]; syncDocTypes(); draw(); }
 
@@ -600,9 +602,9 @@ function docDialog(){
 }
 function secMatch(){
   return '<h2 class="sec-title">Match rules</h2>'+info('A similarity score (0 to 100) is generated for each comparison. These thresholds decide Match, Needs review and Not a match.')+
-    '<div class="block"><h3>'+(S.enabled ? ((S.interviewCheck && S.ix.method==='rh' && S.photos.interviews)?'Photos (application and interview)':'Photos (application)') : 'Interview photos vs the application photo')+'</h3><div class="grid2">'+num('thresholds.photoMatch','Match at or above (0-100)',0,100)+num('thresholds.photoReview','Needs review at or above (0-100)',0,100)+'</div>'+
+    '<div class="block"><h3>'+(S.enabled ? ((S.interviewCheck && S.ix.method==='rh' && S.photos.interviews)?'Photos (application and interview)':'Photos (application)') : 'Interview photos vs the application photo')+'</h3><div class="grid2">'+num('thresholds.photoMatch','Minimum score for Match (0-100)',0,100)+num('thresholds.photoReview','Minimum score for Needs review (0-100)',0,100)+'</div>'+
       '<div class="hint">Below '+esc(S.thresholds.photoReview)+' is Not a match.</div></div>'+
-    (!S.enabled ? '' : '<div class="block"><h3>Identity documents</h3><div class="grid2">'+num('thresholds.docMatch','Match at or above (0-100)',0,100)+num('thresholds.docReview','Needs review at or above (0-100)',0,100)+'</div>'+
+    (!S.enabled ? '' : '<div class="block"><h3>Identity documents</h3><div class="grid2">'+num('thresholds.docMatch','Minimum score for Match (0-100)',0,100)+num('thresholds.docReview','Minimum score for Needs review (0-100)',0,100)+'</div>'+
       '<div class="hint">Document photos are small and printed, so they usually score lower. Below '+esc(S.thresholds.docReview)+' is Not a match.</div></div>');
 }
 function secUpload(){
@@ -666,12 +668,12 @@ function validateBase(){
       else if(low==='other') bad('reasons.'+key+'.'+i,'“Other” is already the last option.','reasons');
       else if(seen[low]) bad('reasons.'+key+'.'+i,'This reason is already in the list.','reasons');
       seen[low]=1; a[i]=t; });
-    if(!a.length) bad('reasons.'+key,'Add at least one reason besides Other.','reasons');
+    if(!a.length) bad('reasons.'+key,'Add at least one reason.','reasons');
   });
   if(S.interviewCheck){ var X=S.ix;
     if(X.method==='rh'){ if(!X.rounds.length) bad('ix.rounds','Select at least one round.','interview');
       ['match','review'].forEach(function(k){ var v=X[k]; if(v===''||isNaN(v)||v<0||v>100) bad('ix.'+k,'Enter a number from 0 to 100.','interview'); });
-      if(!ERR['ix.match'] && !ERR['ix.review'] && !(X.match>X.review)) bad('ix.review','Must be lower than the Match threshold.','interview'); }
+      if(!ERR['ix.match'] && !ERR['ix.review'] && !(X.match>X.review)) bad('ix.review','Must be lower than the minimum score for Match.','interview'); }
     else { if(!X.shRounds.length) bad('ix.shRounds','Select at least one round.','interview');
       if(X.shMatch===''||isNaN(X.shMatch)||X.shMatch<0||X.shMatch>100) bad('ix.shMatch','Enter a number from 0 to 100.','interview');
       if(X.integ && (X.integScore===''||isNaN(X.integScore)||X.integScore<1||X.integScore>10)) bad('ix.integScore','Enter a number from 1 to 10.','interview'); } }
@@ -684,7 +686,7 @@ function validateBase(){
   [['photoMatch','photoReview'],['docMatch','docReview']].forEach(function(p){
     var m=S.thresholds[p[0]], r=S.thresholds[p[1]];
     [p[0],p[1]].forEach(function(k){ var v=S.thresholds[k]; if(v===''||isNaN(v)||v<0||v>100) bad('thresholds.'+k,'Enter a number from 0 to 100.','match'); });
-    if(!ERR['thresholds.'+p[0]] && !ERR['thresholds.'+p[1]] && !(m>r)) bad('thresholds.'+p[1],'Must be lower than the Match threshold.','match');
+    if(!ERR['thresholds.'+p[0]] && !ERR['thresholds.'+p[1]] && !(m>r)) bad('thresholds.'+p[1],'Must be lower than the minimum score for Match.','match');
   });
   if(!S.upload.allowCamera && !S.upload.allowFile) bad('upload.source','Allow at least one way to add the photo.','upload');
   var o=S.reverify.outdatedOn; if(!o.replaced && !o.deleted && !o.added) bad('outdated','Select at least one.','reverify');
@@ -760,18 +762,18 @@ function secIntOld(){
       (X.video ? '<div class="sub">'+toggle('ix.videoSched','Allow scheduling interview only after video is available')+(X.videoSched?roundsIn('ix.videoRounds','Rounds where this applies'):'')+'</div>' : ''));
   }
   h += grp('Offer permissions and exceptions', toggle('ix.ipv','Allow recruiters to make offers only to candidates who are cleared in the interview impersonation check')+
-    (X.ipv ? toggle('ix.override','Exception: Allow recruiters to override the impersonation report & make offer','Lets the recruiters added below make an offer to candidates who are marked as a breach, once they have confirmed the candidate’s identity another way.')+
+    (X.ipv ? toggle('ix.override','Exception: Allow recruiters to override the impersonation report & make offer','Lets the recruiters who have this permission make an offer to candidates who are marked as a breach.')+
       (X.override ? '<div class="sub"><div class="lbl">Recruiters</div>'+chips('ix.emails','Type email...','email')+'</div>' : '') : ''));
   h += advHtml();
   return h;
 }
 function secOnb(){
-  var h=head('enabled','Onboarding impersonation check','Compares the onboarding photo with the candidate’s earlier photos and flags possible impersonators.');
+  var h=head('enabled','Onboarding impersonation check','The candidate’s photo taken during onboarding is compared with the candidate’s available photos from the profile to check for possible impersonators.');
   if(!S.enabled) return h;
   h += grp('Rounds and access', '<div style="margin-top:12px">'+roundsIn('rounds','Select the rounds to run the impersonation check')+'</div>'+errOf('rounds')+
     '<div class="lbl'+(ERR['access.run']?' bad-l':'')+'" style="margin-top:22px">Select who can run checks <span class="req">*</span></div>'+cbList('access.run.roles', IDV_ROLES)+
     '<div class="lbl" style="margin-top:14px">Allow specific users</div>'+chips('access.run.users','Type email...','email')+errOf('access.run'));
-  h += grp('Photos to compare', strip(secPhotos()));
+  h += grp('Photo sources for comparison', strip(secPhotos()));
   h += grp('Match rules', strip(secMatch()), '<button type="button" class="lnk" onclick="resetDefaults()">Reset to defaults</button>');
   h += grp('Review reasons', strip(secReasons()), '<button type="button" class="lnk" onclick="resetReasons()">Reset to defaults</button>');
   return h;
@@ -981,16 +983,19 @@ var ONB_ADV = false;
 function onbAdvErr(){ return Object.keys(ERR).some(function(k){ return k.indexOf('thresholds.')===0; }); }
 function onbAdvReset(){ S.thresholds=idvMerge(IDV_DEFAULTS.thresholds,null); Object.keys(ERR).forEach(function(k){ if(k.indexOf('thresholds.')===0) delete ERR[k]; }); draw(); toast('Advanced settings reset to defaults','Submit to save them.'); }
 function thRow(t, d){ return '<div class="row" style="padding-bottom:6px"><div><div class="t">'+t+'</div><div class="hint" style="margin-top:4px">'+d+'</div></div></div>'; }
+/* The example follows the Needs review score set below it (the default when the field is empty or out of range). */
+function exReview(v, def){ var m=Number(v); if(v==='' || !(m>=1 && m<=100)) m=def; m=Math.round(m);
+  return 'For example, if the minimum score for Needs review is '+m+' and the candidate scores '+Math.max(0,m-5)+', it will be marked as Not a match.'; }
 function onbAdvHtml(){
   if(onbAdvErr()) ONB_ADV = true;
   var open = ONB_ADV, P = S.photos, iv = S.interviewCheck && S.ix.method==='rh' && P.interviews;
   var photoOn = P.application || iv, body = '';
   if(open){
     body = '<div class="adv-b">'+
-      (photoOn ? thRow('Photo match thresholds','Compares the onboarding photo with the candidate’s earlier photos. Candidates below the Needs review threshold are marked Not a match.')+
-        '<div class="sub flat"><div class="grid2" style="margin-top:0">'+num('thresholds.photoMatch','Match at or above (0-100)',0,100)+num('thresholds.photoReview','Needs review at or above (0-100)',0,100)+'</div></div>' : '')+
-      (P.documents ? thRow('Document match thresholds','Compares the onboarding photo with the photo on the candidate’s identity documents. Candidates below the Needs review threshold are marked Not a match.')+
-        '<div class="sub flat"><div class="grid2" style="margin-top:0">'+num('thresholds.docMatch','Match at or above (0-100)',0,100)+num('thresholds.docReview','Needs review at or above (0-100)',0,100)+'</div></div>' : '')+
+      (photoOn ? thRow('Photo match score','The score reflects how closely the onboarding photo matches the candidate’s earlier photos. '+exReview(S.thresholds.photoReview,50))+
+        '<div class="sub flat"><div class="grid2" style="margin-top:0">'+num('thresholds.photoMatch','Minimum score for Match (0-100)',0,100)+num('thresholds.photoReview','Minimum score for Needs review (0-100)',0,100)+'</div></div>' : '')+
+      (P.documents ? thRow('Document match score','The score reflects how closely the onboarding photo matches the photo on the candidate’s identity documents. '+exReview(S.thresholds.docReview,40))+
+        '<div class="sub flat"><div class="grid2" style="margin-top:0">'+num('thresholds.docMatch','Minimum score for Match (0-100)',0,100)+num('thresholds.docReview','Minimum score for Needs review (0-100)',0,100)+'</div></div>' : '')+
       '</div>';
   }
   return '<section class="grp adv"><div class="adv-hd"><button type="button" class="adv-t" aria-expanded="'+open+'" onclick="ONB_ADV=!('+open+');draw()">'+
@@ -1007,5 +1012,160 @@ secOnb = function(){
 };
 draw();
 </script>
+<style>
+  /* Recruiter decisions on flagged photos (review reasons) in the RH "Offer Rejection reasons" table pattern */
+  .card{min-width:0}   /* lets wide tables scroll inside the card on phones */
+  /* blue info banner, as in Setup E-sign Document */
+  .rr-instr{background:#EEF3FD;border-left:4px solid #2F6FDE;padding:20px 24px 18px;margin-top:10px}
+  .rr-instr p{margin:0;font-size:14px;line-height:1.6;color:#2A2A2A;max-width:900px}
+  .rr-instr b{font-weight:600}
+  .rr-intro{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0;max-width:860px}
+  .rr-l{margin-top:28px}
+  .rr-l + .rr-l{border-top:1px solid var(--line);padding-top:28px}
+  .rr-h{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .rr-h h4{margin:0;font-size:16px;font-weight:600}
+  .rr-tw{margin-top:16px;border:1px solid #DDDDDD;overflow-x:auto}
+  .rr-t{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+  .rr-t th{background:#F8F8F8;text-align:left;font-weight:400;color:#5F6670;padding:16px 20px;border-bottom:1px solid #DDDDDD}
+  .rr-t td{padding:13px 20px;border-bottom:1px solid #DDDDDD;vertical-align:middle}
+  .rr-t tbody tr:last-child td{border-bottom:0}
+  .rr-t tbody tr:nth-child(even) td{background:#F3F4F8}
+  .rr-t tbody tr.over td{box-shadow:inset 0 2px 0 var(--blue)}
+  .rr-t tbody tr.drag td{opacity:.45}
+  .rr-t .c-h{width:96px}.rr-t .c-d{width:34%}.rr-t .c-x{width:72px;text-align:center}
+  .rr-grip{cursor:grab;color:#2A2A2A;display:inline-grid;place-items:center;width:28px;height:28px}
+  .rr-name{border:0;background:none;padding:0;color:#337AB7;font-size:14px;cursor:pointer;text-align:left;font-family:inherit}
+  .rr-name:hover{text-decoration:underline}
+  .rr-ic{border:0;background:none;width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;cursor:pointer;color:#2A2A2A}
+  .rr-ic:hover{background:#EBE8E8}
+  .rr-name:focus-visible,.rr-ic:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .rr-empty td{color:var(--soft);text-align:center;padding:22px}
+  .cb.rr-oth{display:flex;align-items:flex-start;gap:10px;margin-top:20px;font-size:14px;line-height:1.5}
+  .cb.rr-oth input{margin-top:2px}
+  .btn.dng{background:#D93025;border:1px solid #D93025;color:#fff}
+  .rr-fld input{width:100%;border:0;border-bottom:1px solid #9AA1AC;padding:7px 0;font-size:15px;outline:0;background:none;color:var(--ink)}
+  .rr-fld input:focus{border-bottom:2px solid var(--blue);padding-bottom:6px}
+  .rr-fld.bad input{border-bottom-color:#D93025}
+  .rr-meta{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:12.5px;color:var(--soft)}
+  .rr-meta .err{margin:0}
+  @media(max-width:900px){ .rr-h{flex-direction:column;align-items:flex-start} }
+</style>
+<div id="rr-dlg"></div>
+<script>
+/* Review reasons, redesigned (2026-11-30): "Recruiter decisions on flagged photos". Each list is a table with Add,
+   click-to-edit, drag to reorder, delete with confirm, Updated by (name, date & time) and an "Include Other" checkbox.
+   S.reasons stays an array of strings (validation, save and reset are unchanged); who/when and the Other choice are
+   kept per reason text in localStorage 'idvReasonMeta'. */
+var RR_LISTS = [
+  {key:'notmatch', title:'Recruiter decides the photo is Not a match', short:'Not a match'},
+  {key:'ignore', title:'Recruiter can’t confirm the candidate’s identity', short:'Can’t confirm'}
+];
+var RR_STAMP='28-11-2026, 12:49 PM', RR_ME='Anita Rao', RR_SEED=['Priya Nair','Rahul Mehta'], RR_MAX=80, RR_DLG=null, RR_DRAG=null;
+var RR_META = (function(){ var m=null; try{ m=JSON.parse(localStorage.getItem('idvReasonMeta')||'null'); }catch(e){} return m && typeof m==='object' ? m : {}; })();
+['notmatch','ignore'].forEach(function(k){ if(!RR_META[k]) RR_META[k]={other:true, by:{}}; if(!RR_META[k].by) RR_META[k].by={}; if(typeof RR_META[k].other!=='boolean') RR_META[k].other=true; });
+function rrSave(){ try{ localStorage.setItem('idvReasonMeta', JSON.stringify(RR_META)); }catch(e){} }
+function rrNow(){ var d=new Date(), p=function(n){ return (n<10?'0':'')+n; }, h=d.getHours(), ap=h<12?'AM':'PM'; h=h%12||12;
+  return p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+', '+p(h)+':'+p(d.getMinutes())+' '+ap; }
+function rrWho(k, t){ var m=RR_META[k].by[t]; if(m) return m.by+', '+m.at; var h=0; for(var j=0;j<t.length;j++) h+=t.charCodeAt(j); return RR_SEED[h%2]+', '+RR_STAMP; }   // seed name follows the text, not the row
+function rrStamp(k, t){ RR_META[k].by[t]={by:RR_ME, at:rrNow()}; rrSave(); }
+var RR_GRIP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+var RR_BIN='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+
+function rrSection(){
+  return '<section class="grp"><div class="gh"><h3>Reasons for recruiter decisions on flagged photos</h3></div>'+
+    '<div class="rr-instr"><p>When AI flags a candidate’s photos as <b>Needs review</b> or <b>Not a match</b>, recruiters review the flagged photos and make the final decision. If they decide <b>Not a match</b> or <b>Can’t confirm</b>, they must select a reason from the lists below. This keeps a clear record of why each decision was made.</p></div>'+
+    RR_LISTS.map(function(L){
+      var a=S.reasons[L.key];
+      var rows = a.length ? a.map(function(t,i){
+        return '<tr draggable="true" data-k="'+L.key+'" data-i="'+i+'" ondragstart="rrStart(event)" ondragend="rrEnd()" ondragover="rrOver(event,this)" ondragleave="this.classList.remove(\'over\')" ondrop="rrDrop(event,this)">'+
+          '<td><span class="rr-grip" title="Drag to reorder">'+RR_GRIP+'</span></td>'+
+          '<td><button type="button" class="rr-name" onclick="rrOpen(\'edit\',\''+L.key+'\','+i+')">'+esc(t)+'</button></td>'+
+          '<td>'+esc(rrWho(L.key,t))+'</td>'+
+          '<td class="c-x"><button type="button" class="rr-ic" aria-label="Delete '+esc(t)+'" onclick="rrOpen(\'del\',\''+L.key+'\','+i+')">'+RR_BIN+'</button></td></tr>';
+      }).join('') : '<tr class="rr-empty"><td colspan="4">No reasons yet. Select Add to create one.</td></tr>';
+      return '<div class="rr-l"><div class="rr-h"><h4>'+L.title+'</h4><button type="button" class="btn pri" onclick="rrOpen(\'add\',\''+L.key+'\')">Add</button></div>'+
+        '<div class="rr-tw"><table class="rr-t"><thead><tr><th class="c-h"></th><th>Reasons</th><th class="c-d">Updated by</th><th class="c-x"></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+        (ERR['reasons.'+L.key] ? '<div class="err">'+ERR['reasons.'+L.key]+'</div>' : '')+'</div>';
+    }).join('')+'</section>';
+}
+
+/* pop-ups: add / edit / delete */
+function rrShort(k){ return RR_LISTS.filter(function(L){ return L.key===k; })[0].short; }
+function rrOpen(mode, k, i){ RR_DLG={mode:mode, k:k, i:i, v:mode==='edit'?S.reasons[k][i]:'', err:''}; rrDraw();
+  setTimeout(function(){ var f=document.getElementById('rr-in') || document.querySelector('#rr-dlg .btn.dng'); if(f){ f.focus(); if(f.setSelectionRange) f.setSelectionRange(f.value.length,f.value.length); } },0); }
+function rrClose(){ RR_DLG=null; rrDraw(); }
+function rrCheck(v){ var t=v.trim(), low=t.toLowerCase(), D=RR_DLG;
+  if(!t) return 'Enter a reason.';
+  if(low==='other') return '“Other” is always offered to recruiters, so it doesn’t need adding.';
+  return S.reasons[D.k].some(function(r,i){ return String(r).trim().toLowerCase()===low && !(D.mode==='edit' && i===D.i); }) ? 'This reason is already in the list.' : ''; }
+function rrTyped(v){ RR_DLG.v=v; RR_DLG.err=''; var c=document.getElementById('rr-count'); if(c) c.textContent=v.length+'/'+RR_MAX;
+  var e=document.getElementById('rr-err'); if(e) e.textContent=''; var f=document.querySelector('.rr-fld'); if(f) f.classList.remove('bad');
+  var b=document.querySelector('#rr-dlg .btn.pri'); if(b) b.disabled=!v.trim(); }
+function rrSaveDlg(){ var D=RR_DLG, err=rrCheck(D.v); if(err){ D.err=err; rrDraw(); var f=document.getElementById('rr-in'); if(f) f.focus(); return; }
+  var t=D.v.trim(), a=S.reasons[D.k];
+  if(D.mode==='add'){ a.push(t); rrStamp(D.k,t); toast('Reason added','Submit to save your changes.'); }
+  else { delete RR_META[D.k].by[a[D.i]]; a[D.i]=t; rrStamp(D.k,t); toast('Reason updated','Submit to save your changes.'); }
+  delete ERR['reasons.'+D.k]; RR_DLG=null; rrDraw(); draw(); }
+function rrDel(){ var D=RR_DLG; S.reasons[D.k].splice(D.i,1); RR_DLG=null; rrDraw(); draw(); toast('Reason deleted','Submit to save your changes.'); }
+function rrDraw(){
+  var host=document.getElementById('rr-dlg'), D=RR_DLG;
+  if(!D){ host.innerHTML=''; return; }
+  if(D.mode==='del'){
+    host.innerHTML='<div class="scrim" onclick="if(event.target===this)rrClose()"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rr-dt">'+
+      '<header><h2 id="rr-dt">Delete reason</h2><button type="button" class="x" aria-label="Close" onclick="rrClose()">&#10005;</button></header>'+
+      '<div class="dbody"><p style="margin:0;line-height:1.55">Delete “'+esc(S.reasons[D.k][D.i])+'” from the <b>'+rrShort(D.k)+'</b> reasons? Recruiters won’t see it when they review a photo.</p></div>'+
+      '<footer><button type="button" class="btn sec" onclick="rrClose()">Cancel</button><button type="button" class="btn dng" onclick="rrDel()">Delete</button></footer></div></div>';
+    return;
+  }
+  host.innerHTML='<div class="scrim" onclick="if(event.target===this)rrClose()"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rr-dt">'+
+    '<header><h2 id="rr-dt">'+(D.mode==='add'?'Add reason':'Edit reason')+'</h2><button type="button" class="x" aria-label="Close" onclick="rrClose()">&#10005;</button></header>'+
+    '<div class="dbody"><div class="lbl" style="font-size:14px;color:#555">'+rrShort(D.k)+' reason <span class="req">*</span></div>'+
+      '<div class="rr-fld'+(D.err?' bad':'')+'"><input id="rr-in" type="text" maxlength="'+RR_MAX+'" value="'+esc(D.v)+'" placeholder="e.g. Different hairline and jaw shape" oninput="rrTyped(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();rrSaveDlg()}" aria-describedby="rr-err"></div>'+
+      '<div class="rr-meta"><span class="err" id="rr-err" role="alert">'+esc(D.err)+'</span><span id="rr-count">'+D.v.length+'/'+RR_MAX+'</span></div></div>'+
+    '<footer><button type="button" class="btn sec" onclick="rrClose()">Cancel</button><button type="button" class="btn pri" onclick="rrSaveDlg()" '+(D.v.trim()?'':'disabled')+'>'+(D.mode==='add'?'Add':'Save')+'</button></footer></div></div>';
+}
+document.addEventListener('keydown', function(e){ if(e.key==='Escape' && RR_DLG) rrClose(); });
+
+/* drag to reorder within one list */
+function rrStart(e){ var tr=e.currentTarget; RR_DRAG={k:tr.dataset.k, i:+tr.dataset.i}; tr.classList.add('drag'); e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',''); }catch(x){} }
+function rrEnd(){ RR_DRAG=null; document.querySelectorAll('.rr-t tr.drag,.rr-t tr.over').forEach(function(t){ t.classList.remove('drag','over'); }); }
+function rrOver(e,tr){ if(!RR_DRAG || tr.dataset.k!==RR_DRAG.k) return; e.preventDefault(); tr.classList.add('over'); }
+function rrDrop(e,tr){ e.preventDefault(); if(!RR_DRAG || tr.dataset.k!==RR_DRAG.k) return rrEnd();
+  var a=S.reasons[RR_DRAG.k], it=a.splice(RR_DRAG.i,1)[0]; a.splice(+tr.dataset.i,0,it); RR_DRAG=null; draw(); toast('Order updated','Submit to save your changes.'); }
+
+/* Onboarding documents: remove a document straight from the table (confirm first) */
+var DOC_DEL = null;
+function docAskDel(n){ DOC_DEL = n; docDelDraw(); setTimeout(function(){ var b=document.querySelector('#rr-dlg .btn.dng'); if(b) b.focus(); },0); }
+function docDelClose(){ DOC_DEL = null; docDelDraw(); }
+function docDelDo(){ var n=DOC_DEL; delete S.photos.docSel[n]; syncDocTypes();
+  if(!S.photos.documentTypes.length) ERR['photos.documentTypes']='Add at least one document type.';
+  DOC_DEL=null; docDelDraw(); draw(); toast('Document removed','Submit to save your changes.'); }
+function docDelDraw(){
+  var host=document.getElementById('rr-dlg');
+  if(DOC_DEL===null){ if(!RR_DLG) host.innerHTML=''; return; }
+  host.innerHTML='<div class="scrim" onclick="if(event.target===this)docDelClose()"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dd-t">'+
+    '<header><h2 id="dd-t">Remove document</h2><button type="button" class="x" aria-label="Close" onclick="docDelClose()">&#10005;</button></header>'+
+    '<div class="dbody"><p style="margin:0;line-height:1.55">Remove “'+esc(DOC_DEL)+'” from the documents compared? Its photo won’t be compared with the onboarding photo.</p></div>'+
+    '<footer><button type="button" class="btn sec" onclick="docDelClose()">Cancel</button><button type="button" class="btn dng" onclick="docDelDo()">Remove</button></footer></div></div>';
+}
+document.addEventListener('keydown', function(e){ if(e.key==='Escape' && DOC_DEL!==null) docDelClose(); });
+
+/* reset also brings back the Other checkboxes */
+var _rrReset = resetReasons;
+resetReasons = function(){ RR_META.notmatch.other=true; RR_META.ignore.other=true; rrSave(); _rrReset(); };
+
+/* swap the old Review reasons group for the new section */
+var _secOnbRR = secOnb;
+secOnb = function(){
+  var h = _secOnbRR();
+  if(!S.enabled) return h;
+  var a = h.indexOf('<section class="grp"><div class="gh"><h3>Review reasons</h3>');
+  if(a < 0) return h;
+  var b = h.indexOf('<section class="grp', a+10);
+  return h.slice(0,a) + rrSection() + (b>=0 ? h.slice(b) : '');
+};
+draw();
+</script>
+
 </body>
 </html>
