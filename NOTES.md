@@ -2112,3 +2112,10 @@ Tests: 349 pass.
   progress; DOJ on line two, next to the name, or RHID · DOJ · email; Completed as text or pills).
 
 Tests: 350 pass.
+
+### Yet to compare (30 Nov 2026)
+- The per-photo status **"Not compared yet" is now "Yet to compare"**, to pair with "Yet to start" on the list (no
+  "not" in status copy). The check bar count and the timeline line follow: "2 yet to compare",
+  "A. Sharma · yet to compare". Saved data is unchanged (the photo state is still `pending`).
+
+Tests: 350 pass.

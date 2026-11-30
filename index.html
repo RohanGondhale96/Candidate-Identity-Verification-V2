@@ -1335,7 +1335,7 @@ var REMOVED_PILL={t:'Removed',c:'#5F5E5A',bg:'#EFEFEF'};
 function aiVerdictLabel(r){
   if(isRemovedRow(r)) return REMOVED_PILL;
   var st=photoState(r);
-  return ({match:{t:'Match',c:'#1a8a3a',bg:'#E7F4EC'},review:{t:'Needs review',c:'#8a6414',bg:'#FBF1DE'},nomatch:{t:'Not a match',c:'#B42318',bg:'#FDECEC'},cant:{t:'Unverifiable',c:'#5F5E5A',bg:'#EFEFEF'}})[st] || {t:'Not compared yet',c:'#747474',bg:'#EFEFEF'};
+  return ({match:{t:'Match',c:'#1a8a3a',bg:'#E7F4EC'},review:{t:'Needs review',c:'#8a6414',bg:'#FBF1DE'},nomatch:{t:'Not a match',c:'#B42318',bg:'#FDECEC'},cant:{t:'Unverifiable',c:'#5F5E5A',bg:'#EFEFEF'}})[st] || {t:'Yet to compare',c:'#747474',bg:'#EFEFEF'};
 }
 function reviewedVerdictLabel(r){
   if(isRemovedRow(r)) return REMOVED_PILL;
@@ -1346,7 +1346,7 @@ function reviewedVerdictLabel(r){
   if(st==='cant')  return {t:'Unverifiable',c:'#5F5E5A',bg:'#EFEFEF'};   // a system failure, not a reviewer's decision
   if(st==='match') return {t:'Match',c:'#1a8a3a',bg:'#E7F4EC'};       // agrees with the AI
   if(st==='nomatch') return {t:'Not a match',c:'#B42318',bg:'#FDECEC'}; // accepted AI verdict (no override)
-  return {t:'Not compared yet',c:'#747474',bg:'#EFEFEF'};
+  return {t:'Yet to compare',c:'#747474',bg:'#EFEFEF'};
 }
 function minipill(x){ return '<span style="background:'+x.bg+';color:'+x.c+';border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;white-space:nowrap">'+h(x.t)+'</span>'; }
 function submitReviewTable(rows){
@@ -1509,7 +1509,7 @@ function pendingFooterText(rows, v){
   if(v.unresolved>0) det.push(v.unresolved+(v.unresolved===1?' needs review':' need review'));
   if(v.notMatch>0) det.push(v.notMatch+' not a match');
   if(v.removed>0) det.push(v.removed+' removed');
-  return '<span style="color:#8A6414;font-weight:600">'+n+' not compared yet</span><span style="color:#5A6473"> · '+h(det.join(' · '))+'</span>';
+  return '<span style="color:#8A6414;font-weight:600">'+n+' yet to compare</span><span style="color:#5A6473"> · '+h(det.join(' · '))+'</span>';
 }
 function reportFooterText(v){
   var total = v.total + v.ignored;               // couldn't-compare already excluded from v.total
@@ -1552,7 +1552,7 @@ function pendingCard(i, r, c){
   var what = ch.verb==='added' ? 'New photo added' : 'Photo replaced';
   var sub = what+' by '+h(ch.by)+' · '+h(tz(ch.date+', '+ch.time));
   var chip = running ? '<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#5A6473;background:#EFF1F5;border-radius:999px;padding:4px 10px"><span class="stp-spin" style="width:13px;height:13px"></span>Comparing</span>'
-                     : _pill('Not compared yet','#5F5E5A','#EFEFEF');
+                     : _pill('Yet to compare','#5F5E5A','#EFEFEF');
   return '<article id="rpt-round-'+i+'" style="'+V2CARD+';scroll-margin-top:12px;border-color:#F0DFB8">'+
     '<div style="display:flex;align-items:center;gap:13px;padding:14px 16px">'+
       '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600;line-height:1.35">'+h(r.label)+'</div></div>'+
@@ -1772,7 +1772,7 @@ function badgeInfo(r){
   if(o==='excluded') return {t:'Can’t confirm',c:'#5F5E5A',bg:'#EFEFEF'};
   if(st==='cant') return {t:'Unverifiable',c:'#5F5E5A',bg:'#EFEFEF'};
   if(st==='review') return {t:'Needs review',c:'#B7791F',bg:'#FBF1DE'};
-  return {t:'Not compared yet',c:'#747474',bg:'#EFEFEF'};
+  return {t:'Yet to compare',c:'#747474',bg:'#EFEFEF'};
 }
 /* the same result as plain coloured text (the Overall status list) */
 function resultText(r, grey){ var b=badgeInfo(r); return '<span style="font-size:13px;font-weight:600;white-space:nowrap;color:'+(grey?'#8A97A8':b.c)+'">'+h(b.t)+'</span>'; }
@@ -2599,7 +2599,7 @@ function render(){
         var badgeCell = _upd ? (_isNew(r) ? '' : (_oldRow(r) ? '<span style="flex-shrink:0">'+rowBadge(_oldRow(r))+'</span>' : ''))
           : st ? '<span style="flex-shrink:0">'+rowBadge(r)+'</span>'
           : (_idle
-              ? '<span style="flex-shrink:0;font-size:12px;font-weight:600;color:#6E7684;background:#EFF1F5;padding:4px 11px;border-radius:999px;white-space:nowrap">Not compared yet</span>'
+              ? '<span style="flex-shrink:0;font-size:12px;font-weight:600;color:#6E7684;background:#EFF1F5;padding:4px 11px;border-radius:999px;white-space:nowrap">Yet to compare</span>'
               : '<span style="width:96px;height:22px;border-radius:999px;flex-shrink:0;background:linear-gradient(90deg,#EFEFEF 25%,#F9FAFB 50%,#EFEFEF 75%);background-size:220% 100%;animation:rh-shim 1.3s linear infinite"></span>');
         html += '<div id="rpt-row-'+i+'" style="border-bottom:1px solid #E0E0E0;opacity:'+opacity+'">'+
           '<button type="button" class="rpt-row"'+(onclick?(' onclick="'+onclick+'"'):'')+' style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 20px;background:none;border:0;text-align:left;font-family:inherit;cursor:'+(clickable?'pointer':'default')+'">'+
@@ -3232,7 +3232,7 @@ function activityLog(s, c){
   // a fresh joining-day photo picked for the current check, not compared yet
   if(s.cand===c && s.photo && !s.entry && !s.done){
     var np=alSplit(nowStamp().replace(/ IST$/,''));
-    add(np.day, np.time, {k:'human', ic:'&#8593;', t:photoEventText(!!s.reverifyRun, s.photoSource, s.reusedFrom&&s.reusedFrom.takenAt), m:actor('A. Sharma')+' &middot; not compared yet', ts:h(tzTime(np.day,np.time))});
+    add(np.day, np.time, {k:'human', ic:'&#8593;', t:photoEventText(!!s.reverifyRun, s.photoSource, s.reusedFrom&&s.reusedFrom.takenAt), m:actor('A. Sharma')+' &middot; yet to compare', ts:h(tzTime(np.day,np.time))});
   }
   // photos that changed while a check was in progress, and the single-photo runs that followed
   (c.midChanges||[]).forEach(function(ch){
