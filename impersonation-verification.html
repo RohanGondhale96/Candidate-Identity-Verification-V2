@@ -247,6 +247,7 @@
   .grp .block{padding:18px 0}
   .grp .block h3{font-size:15px;font-weight:500}
   .grp .info + .block{border-top:0;padding-top:10px}
+  @media(min-width:901px){.layout{grid-template-columns:330px minmax(0,1fr)}.side button.ck{white-space:nowrap}}
   @media(max-width:900px){.layout{grid-template-columns:1fr}.side button.ck{white-space:nowrap}}
 
   /* MOCK view switcher */
@@ -632,7 +633,7 @@ function rsList(key, title, hint){
         '<button type="button" class="rm" aria-label="Remove reason" onclick="rsRemove(\''+key+'\','+i+')">&#10005;</button></div>'+
         (bad?'<div class="err" style="margin:-4px 0 0 32px">'+bad+'</div>':'');
     }).join('')+
-    '<div class="rs-row fixed"><span class="rs-grip" aria-hidden="true"></span><span class="t">Other</span><span class="n">Always last · asks for a note</span></div></div>'+
+    '<div class="rs-row fixed"><span class="rs-grip" aria-hidden="true"></span><span class="t">Other</span><span class="n">Asks for a note</span></div></div>'+
     (ERR['reasons.'+key]?'<div class="err">'+ERR['reasons.'+key]+'</div>':'')+
     (list.length<10?'<button type="button" class="addmore" onclick="rsAdd(\''+key+'\')">+ Add reason</button>':'<div class="hint">Up to 10 reasons.</div>')+
   '</div>';
@@ -646,8 +647,7 @@ function rsDrop(e,key,to){ e.preventDefault(); if(!RS_DRAG || RS_DRAG.key!==key)
 function secReasons(){
   return '<h2 class="sec-title">Review reasons</h2>'+info('Set the reasons recruiters can pick for <b>Not a match</b> and <b>Can’t confirm</b>.')+
     rsList('notmatch','Not a match')+
-    rsList('ignore','Can’t confirm')+
-    '<div class="hint" style="margin-top:6px">Changes apply to new reviews. Reports already submitted keep the reason they were given.</div>';
+    rsList('ignore','Can’t confirm');
 }
 function secReport(){
   return '<h2 class="sec-title">Report</h2>'+info('How the identity check report shows times.')+
@@ -748,11 +748,11 @@ function secIntOld(){
     '<label class="cb"><input type="radio" name="meth" '+(X.method==='shield'?'checked':'')+' onchange="set(\'ix.method\',\'shield\');draw()">Shield (WeCP)</label>'+
     '<div class="hint" style="margin:-6px 0 0 25px">Compares a live photo with the interview recording and scores integrity.</div></div>');
   if(X.method==='shield'){
-    h += grp('Interview rounds', roundsIn('ix.shRounds','Run the impersonation check in these rounds')+errOf('ix.shRounds'));
+    h += grp('Interview rounds', roundsIn('ix.shRounds','Select the rounds to run the impersonation check')+errOf('ix.shRounds'));
     h += grp('Photo requirements', toggle('ix.shSched','Allow scheduling interview only after live photo is submitted')+
       (X.shSched ? '<div class="sub">'+roundsIn('ix.shSchedRounds','Rounds where this applies')+'</div>' : ''));
   } else {
-    h += grp('Interview rounds', roundsIn('ix.rounds','Run the impersonation check in these rounds')+errOf('ix.rounds'));
+    h += grp('Interview rounds', roundsIn('ix.rounds','Select the rounds to run the impersonation check')+errOf('ix.rounds'));
     h += grp('Photo and video requirements',
       toggle('ix.photo','Request photo from the candidate','If the application has no photo, candidates receive a link to upload one.')+
       (X.photo ? '<div class="sub">'+toggle('ix.photoSched','Allow scheduling interview only after photo is available')+(X.photoSched?roundsIn('ix.photoRounds','Rounds where this applies'):'')+'</div>' : '')+
@@ -769,7 +769,7 @@ function secIntOld(){
 function secOnb(){
   var h=head('enabled','Onboarding impersonation check','Compares the onboarding photo with the candidate’s earlier photos and flags possible impersonators.');
   if(!S.enabled) return h;
-  h += grp('Rounds and access', '<div class="lbl'+(ERR.rounds?' bad-l':'')+'" style="margin-top:12px">Run the impersonation check in these rounds <span class="req">*</span></div>'+cbList('rounds', IDV_ROUNDS)+errOf('rounds')+
+  h += grp('Rounds and access', '<div class="lbl'+(ERR.rounds?' bad-l':'')+'" style="margin-top:12px">Select the rounds to run the impersonation check <span class="req">*</span></div>'+cbList('rounds', IDV_ROUNDS)+errOf('rounds')+
     '<div class="lbl'+(ERR['access.run']?' bad-l':'')+'" style="margin-top:22px">Select who can run checks <span class="req">*</span></div>'+cbList('access.run.roles', IDV_ROLES)+
     '<div class="lbl" style="margin-top:14px">Allow specific users</div>'+chips('access.run.users','Type email...','email')+errOf('access.run'));
   h += grp('Photos to compare', strip(secPhotos()));
