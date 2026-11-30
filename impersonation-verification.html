@@ -686,7 +686,7 @@ function validateBase(){
   [['photoMatch','photoReview'],['docMatch','docReview']].forEach(function(p){
     var m=S.thresholds[p[0]], r=S.thresholds[p[1]];
     [p[0],p[1]].forEach(function(k){ var v=S.thresholds[k]; if(v===''||isNaN(v)||v<0||v>100) bad('thresholds.'+k,'Enter a number from 0 to 100.','match'); });
-    if(!ERR['thresholds.'+p[0]] && !ERR['thresholds.'+p[1]] && !(m>r)) bad('thresholds.'+p[1],'Must be lower than the minimum score for Match.','match');
+    if(!ERR['thresholds.'+p[0]] && !ERR['thresholds.'+p[1]] && !(m>r)) bad('thresholds.'+p[1],'Needs review must start below Match.','match');
   });
   if(!S.upload.allowCamera && !S.upload.allowFile) bad('upload.source','Allow at least one way to add the photo.','upload');
   var o=S.reverify.outdatedOn; if(!o.replaced && !o.deleted && !o.added) bad('outdated','Select at least one.','reverify');
@@ -884,20 +884,24 @@ function advReset(){ var X=S.ix; if(X.method==='shield'){ X.shMatch=ADV_DEFAULTS
   ['ix.match','ix.shMatch','ix.integScore'].forEach(function(k){ delete ERR[k]; }); draw(); toast('Advanced settings reset to defaults','Submit to save them.'); }
 /* The example follows the minimum match score set below it (85 when the field is empty or out of range). */
 function exMatch(v){ var m=Number(v); if(v==='' || !(m>=1 && m<=100)) m=85; m=Math.round(m);
-  return 'For example, if the minimum photo match score is '+m+' and the candidate scores '+Math.max(0,m-13)+', it will be marked as a breach.'; }
+  return 'For example, if the minimum face match score is '+m+' and the candidate scores '+Math.max(0,m-13)+', it will be marked as a breach.'; }
+/* Reset to defaults sits under each score (no single reset in the header) */
+function advResetFace(){ var X=S.ix, k=X.method==='shield'?'shMatch':'match'; X[k]=ADV_DEFAULTS[k]; delete ERR['ix.'+k]; draw(); toast('Face match score reset to defaults','Submit to save them.'); }
+function advResetInteg(){ S.ix.integScore=ADV_DEFAULTS.integScore; delete ERR['ix.integScore']; draw(); toast('Integrity score reset to defaults','Submit to save them.'); }
 function advHtml(){
   if(advErr()) ADV = true;   // an error inside opens the section and keeps it open
   var X=S.ix, open = ADV, sh = X.method==='shield';
   var body = !open ? '' : '<div class="adv-b">'+
-    '<div class="row" style="padding-bottom:6px"><div><div class="t">Photo match score</div><div class="hint" style="margin-top:4px">The score reflects how closely the candidate’s photos match with the person in the interview photos. '+exMatch(sh?X.shMatch:X.match)+'</div></div></div>'+
-    '<div class="sub flat"><div class="grid2" style="margin-top:0">'+num(sh?'ix.shMatch':'ix.match','Minimum photo match score (0-100)',0,100)+'</div></div>'+
+    '<div class="row" style="padding-bottom:6px"><div><div class="t">Face match score</div><div class="hint" style="margin-top:4px">The score reflects how closely the candidate’s photos match with the person in the interview photos. '+exMatch(sh?X.shMatch:X.match)+'</div></div></div>'+
+    '<div class="sub flat"><div class="grid2" style="margin-top:0">'+num(sh?'ix.shMatch':'ix.match','Minimum face match score (0-100)',0,100)+'</div>'+
+      '<button type="button" class="lnk" style="margin-top:16px" onclick="advResetFace()">Reset to defaults</button></div>'+
     (sh ? toggle('ix.integ','Integrity score threshold','The integrity score is based on suspicious interview activity. Candidates meeting this threshold are cleared; others are flagged for recruiter review.')+
-      (X.integ ? '<div class="sub"><div class="grid2" style="margin-top:0">'+num('ix.integScore','Minimum integrity score (1-10)',1,10)+'</div>'+
-        '<label class="cb" style="margin-top:14px"><input type="checkbox" '+(X.integOffer?'checked':'')+' onchange="set(\'ix.integOffer\',this.checked);draw()">Enable offer creation only for candidates at or above the integrity threshold score.</label></div>' : '') : '')+
+      (X.integ ? '<div class="sub flat"><div class="grid2" style="margin-top:0">'+num('ix.integScore','Minimum integrity score (1-10)',1,10)+'</div>'+
+        '<label class="cb" style="margin-top:14px"><input type="checkbox" '+(X.integOffer?'checked':'')+' onchange="set(\'ix.integOffer\',this.checked);draw()">Enable offer creation only for candidates at or above the integrity threshold score.</label>'+
+        '<div><button type="button" class="lnk" style="margin-top:16px" onclick="advResetInteg()">Reset to defaults</button></div></div>' : '') : '')+
     '</div>';
   return '<section class="grp adv"><div class="adv-hd"><button type="button" class="adv-t" aria-expanded="'+open+'" onclick="ADV=!('+open+');draw()">'+
-    '<span class="adv-c">'+I_CHEV_R+'</span><span class="adv-h">Advanced settings</span></button>'+
-    (open ? '<button type="button" class="lnk" onclick="advReset()">Reset to defaults</button>' : '')+'</div>'+body+'</section>';
+    '<span class="adv-c">'+I_CHEV_R+'</span><span class="adv-h">Advanced settings</span></button></div>'+body+'</section>';
 }
 function validate(){
   var first = validateBase(), X = S.ix;
@@ -986,21 +990,38 @@ function thRow(t, d){ return '<div class="row" style="padding-bottom:6px"><div><
 /* The example follows the Needs review score set below it (the default when the field is empty or out of range). */
 function exReview(v, def){ var m=Number(v); if(v==='' || !(m>=1 && m<=100)) m=def; m=Math.round(m);
   return 'For example, if the minimum score for Needs review is '+m+' and the candidate scores '+Math.max(0,m-5)+', it will be marked as Not a match.'; }
+/* Score bands as a table (same design as the reasons tables): Score from / Score to / Result / What happens.
+   Only the two starting scores can be edited; the rest follow. Reset to defaults sits under each table. */
+var SB_DEF = {photo:{m:85, r:50}, doc:{m:65, r:40}};
+function sbIn(key, f){ var path='thresholds.'+key, bad=ERR[path];
+  return '<input type="number" min="0" max="100" value="'+esc(S.thresholds[key])+'" aria-label="'+(f==='m'?'Match starts at':'Needs review starts at')+'"'+(bad?' class="bad" aria-invalid="true"':'')+
+    ' oninput="set(\''+path+'\', this.value===\'\'?\'\':Number(this.value))" onchange="draw()">'; }
+function sbTable(k, title, desc){
+  var mk=k+'Match', rk=k+'Review', m=Number(S.thresholds[mk]), r=Number(S.thresholds[rk]);
+  var ok = S.thresholds[mk]!=='' && S.thresholds[rk]!=='' && m>=1 && m<=100 && r>=1 && r<=100 && m>r, dash='–';
+  var err = ERR['thresholds.'+mk] || ERR['thresholds.'+rk] || (ok ? '' : (S.thresholds[mk]!=='' && S.thresholds[rk]!=='' && m<=r ? 'Needs review must start below Match.' : ''));
+  return '<div class="sb">'+thRow(title, desc)+
+    '<div class="sb-w"><table class="sb-t"><thead><tr><th class="c-n">Score from</th><th class="c-n">Score to</th><th class="c-r">Result</th><th>What happens</th></tr></thead><tbody>'+
+      '<tr><td>'+sbIn(mk,'m')+'</td><td>100</td><td>Match</td><td class="ex">No review needed.</td></tr>'+
+      '<tr><td>'+sbIn(rk,'r')+'</td><td>'+(ok?m-1:dash)+'</td><td>Needs review</td><td class="ex">The recruiter reviews the photos and decides: Match, Not a match or Can’t confirm.</td></tr>'+
+      '<tr><td>0</td><td>'+(ok?r-1:dash)+'</td><td>Not a match</td><td class="ex">The recruiter can review it and override the AI’s result.</td></tr>'+
+    '</tbody></table></div>'+(err?'<div class="err">'+err+'</div>':'')+
+    '<button type="button" class="lnk" style="margin-top:16px" onclick="sbReset(\''+k+'\')">Reset to defaults</button></div>'; }
+function sbReset(k){ S.thresholds[k+'Match']=SB_DEF[k].m; S.thresholds[k+'Review']=SB_DEF[k].r;
+  delete ERR['thresholds.'+k+'Match']; delete ERR['thresholds.'+k+'Review']; draw();
+  toast((k==='photo'?'Face':'Document')+' match score reset to defaults','Submit to save them.'); }
 function onbAdvHtml(){
   if(onbAdvErr()) ONB_ADV = true;
   var open = ONB_ADV, P = S.photos, iv = S.interviewCheck && S.ix.method==='rh' && P.interviews;
   var photoOn = P.application || iv, body = '';
   if(open){
     body = '<div class="adv-b">'+
-      (photoOn ? thRow('Photo match score','The score reflects how closely the onboarding photo matches the candidate’s earlier photos. '+exReview(S.thresholds.photoReview,50))+
-        '<div class="sub flat"><div class="grid2" style="margin-top:0">'+num('thresholds.photoMatch','Minimum score for Match (0-100)',0,100)+num('thresholds.photoReview','Minimum score for Needs review (0-100)',0,100)+'</div></div>' : '')+
-      (P.documents ? thRow('Document match score','The score reflects how closely the onboarding photo matches the photo on the candidate’s identity documents. '+exReview(S.thresholds.docReview,40))+
-        '<div class="sub flat"><div class="grid2" style="margin-top:0">'+num('thresholds.docMatch','Minimum score for Match (0-100)',0,100)+num('thresholds.docReview','Minimum score for Needs review (0-100)',0,100)+'</div></div>' : '')+
+      (photoOn ? sbTable('photo','Face match score','The score shows how closely the onboarding photo matches the candidate’s earlier photos.') : '')+
+      (P.documents ? sbTable('doc','Document match score','The score shows how closely the onboarding photo matches the photo on the candidate’s onboarding documents.') : '')+
       '</div>';
   }
   return '<section class="grp adv"><div class="adv-hd"><button type="button" class="adv-t" aria-expanded="'+open+'" onclick="ONB_ADV=!('+open+');draw()">'+
-    '<span class="adv-c">'+I_CHEV_R+'</span><span class="adv-h">Advanced settings</span></button>'+
-    (open ? '<button type="button" class="lnk" onclick="onbAdvReset()">Reset to defaults</button>' : '')+'</div>'+body+'</section>';
+    '<span class="adv-c">'+I_CHEV_R+'</span><span class="adv-h">Advanced settings</span></button></div>'+body+'</section>';
 }
 var _secOnbBase = secOnb;
 secOnb = function(){
@@ -1014,6 +1035,19 @@ draw();
 </script>
 <style>
   /* Recruiter decisions on flagged photos (review reasons) in the RH "Offer Rejection reasons" table pattern */
+  /* score band tables */
+  .sb + .sb{margin-top:30px;padding-top:26px;border-top:1px solid var(--line)}
+  .sb-w{margin-top:12px;border:1px solid #DDDDDD;overflow-x:auto;max-width:900px}
+  .sb-t{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+  .sb-t th{background:#F8F8F8;text-align:left;font-weight:400;color:#5F6670;padding:14px 20px;border-bottom:1px solid #DDDDDD;white-space:nowrap}
+  .sb-t td{padding:12px 20px;border-bottom:1px solid #DDDDDD;vertical-align:middle;font-variant-numeric:tabular-nums}
+  .sb-t tbody tr:last-child td{border-bottom:0}
+  .sb-t tbody tr:nth-child(even) td{background:#F3F4F8}
+  .sb-t .c-n{width:120px}.sb-t .c-r{width:150px}
+  .sb-t td.ex{font-size:13px;color:var(--muted);line-height:1.5}
+  .sb-t input{width:64px;border:0;border-bottom:1px solid #9AA1AC;padding:5px 0;font-size:14px;outline:0;background:none;color:var(--ink);font-variant-numeric:tabular-nums}
+  .sb-t input:focus{border-bottom:2px solid var(--blue);padding-bottom:4px}
+  .sb-t input.bad{border-bottom-color:#D93025}
   .card{min-width:0}   /* lets wide tables scroll inside the card on phones */
   /* blue info banner, as in Setup E-sign Document */
   .rr-instr{background:#EEF3FD;border-left:4px solid #2F6FDE;padding:20px 24px 18px;margin-top:10px}

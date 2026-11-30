@@ -22,16 +22,18 @@ looks like an accident.
 - Admin-style toggles (thin track, #008000 on), RH Select dropdowns, no off messages, error labels stay grey.
 - Onboarding (2026-12-01): rounds are a multi-select dropdown (stages vary by company); "Photo sources for comparison"
   with an "Onboarding documents" toggle and a documents table where each row can be removed; Advanced settings has
-  "Photo match score" / "Document match score" with "Minimum score for Match / Needs review" fields and an example
-  that follows the set score.
+  "Face match score" / "Document match score" as tables (Score from, Score to, Result, What happens): only the two
+  starting scores can be edited, the rest follow; Reset to defaults under each table. Needs review = the recruiter
+  decides (Match, Not a match or Can't confirm); override only for Needs review and Not a match.
 - Review reasons became "Reasons for recruiter decisions on flagged photos": a blue info banner (Setup E-sign
   Document pattern) explains that AI flags and a recruiter decides; two tables in the RH Offer Rejection reasons
   pattern ("Recruiter decides the photo is Not a match", "Recruiter can't confirm the candidate's identity") with
   Add, click to edit, drag to reorder, delete with confirm, and Updated by (name, date and time). "Other" is always
   offered to recruiters, so it isn't a row or a checkbox.
-- Interview: Photo match score example ("...it will be marked as a breach") follows the set score; the override toggle
+- Interview: Face match score example ("...it will be marked as a breach") follows the set score; Reset to defaults sits
+  under each score (Face match, and Integrity on Shield), not in the header; the override toggle
   is "Exception: Allow recruiters to override the impersonation report & make offer".
-- Open item: one outcome vocabulary across both checks (cleared / breach vs Match / Needs review / Not a match).
+- Decided 2026-12-01: keep the two vocabularies (Interview: cleared / breach; Onboarding: Match / Needs review / Not a match).
 
 ## Copy: photo-too-large message (2026-11-13)
 
