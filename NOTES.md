@@ -2094,3 +2094,21 @@ Tests: 348 pass.
   follows (`pageTitle()`). The worklist keeps "Onboarding impersonation check".
 
 Tests: 349 pass.
+
+### Stage pills, Yet to start, and RHID · DOJ · email (27 to 30 Nov 2026)
+- **Ready to check is now "Yet to start".** Developers can't know on the list whether a candidate has photos (that is
+  only worked out when a candidate is opened), so "Ready to check" sometimes promised a check that had nothing to
+  compare. The label now only says what the list knows. The "No photos to compare" stage and filter option (26 Nov)
+  are removed for the same reason. The filter offers Yet to start / Check in progress.
+- **Stage as filled pills, no bar.** To verify: grey **Yet to start**, blue **Check in progress**. A check has only
+  two states before it moves to Completed, so a bar either suggested progress that hadn't happened or had a part
+  that never filled. Completed: green **Match**, red **Not a match**, grey **Inconclusive** pills, so both tabs
+  match. (The Overall status summary inside a report keeps plain text.)
+- **No job title in the list.** People search by name, RHID or email, so the row reads the name alone, then
+  "RH48213 · DOJ: 3 Aug 2026 · rahul.deshmukh@gmail.com" (email last, so a long one is cut, never the RHID or date).
+  Search results show RHID · email. On the candidate page the header is the name with the RHID under it, and **Job**
+  is the last field after Email, Phone and Joining date. The Excel export keeps its Role column.
+- Options explored for the stage and DOJ are in a private artifact (stage pills / text / status line / only in
+  progress; DOJ on line two, next to the name, or RHID · DOJ · email; Completed as text or pills).
+
+Tests: 350 pass.

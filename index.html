@@ -1378,7 +1378,7 @@ function _pill(txt,color,bg){ return '<span style="display:inline-flex;align-ite
 /* worklist row pill without the leading dot (status + modifier show as separate pills) */
 function pill2(txt,color,bg){ return '<span style="background:'+bg+';color:'+color+';border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;white-space:nowrap">'+h(txt)+'</span>'; }
 /* the row status pills: base status + a modifier (Delayed) / outcome (Match / Not a match) */
-/* worklist stage: one label over a 3-segment bar (Not joined yet / Ready to check / Check in progress /
+/* worklist stage: one label over a 3-segment bar (Not joined yet / Yet to start / Check in progress /
    Check completed / Needs a new check). Shown on both tabs. */
 var WL_SEG={g:'#12B76A',b:'#0076FB',l:'#BFD7F7',n:'#E5E7EB',a:'#F59E0B'};
 /* The bar only shows how far along the check is: done stages are blue, the rest grey, so it never
@@ -1388,16 +1388,15 @@ var WL_SEG={g:'#12B76A',b:'#0076FB',l:'#BFD7F7',n:'#E5E7EB',a:'#F59E0B'};
    segment would never fill. Completed rows show no bar, only the status and the result. */
 function stageInfo(c){
   if(isCompleted(c)) return {label:'Check completed',col:'#2A2A2A',segs:''};   // the worklist can't know a report is out of date (checked on open)
-  if(wlStatus(c)!=='inreview' && !comparePhotos(c).length) return {label:'No photos to compare',col:'#8A93A3',segs:''};
-  if(isFuture(c) && wlStatus(c)!=='inreview') return {label:'Ready to check',col:'#2A2A2A',segs:'bn'};
+  if(isFuture(c) && wlStatus(c)!=='inreview') return {label:'Yet to start',col:'#2A2A2A',segs:'bn'};
   if(wlStatus(c)==='inreview') return {label:'Check in progress',col:'#2A2A2A',segs:'bb'};
-  return {label:'Ready to check',col:'#2A2A2A',segs:'bn'};
+  return {label:'Yet to start',col:'#2A2A2A',segs:'bn'};
 }
 /* One Filter on To verify: tick boxes in two groups. Ticks within a group add up (OR),
    the two groups narrow each other (AND). Nothing ticked = everyone. */
-var WL_STAGES=[['notjoined','Not joined yet'],['ready','Ready to check'],['inprogress','Check in progress'],['nophotos','No photos to compare']];
+var WL_STAGES=[['notjoined','Not joined yet'],['ready','Yet to start'],['inprogress','Check in progress']];
 var WL_JOIN=[['today','Today'],['delayed','Delayed']];
-function stageKey(c){ var l=stageInfo(c).label; return l==='No photos to compare'?'nophotos':(l==='Check in progress'?'inprogress':'ready'); }   // future joiners count as Ready to check
+function stageKey(c){ return stageInfo(c).label==='Check in progress'?'inprogress':'ready'; }   // future joiners count as Yet to start
 function inPendingFilter(c,stages,join){
   if(stages && stages.length && stages.indexOf(stageKey(c))<0) return false;
   return true;
@@ -1413,10 +1412,13 @@ function stageOutcome(c){
     : '<span class="wl-stage-o" style="color:#1A7A3A">Match</span>';
 }
 function stageBar(c){
-  var st=stageInfo(c), out=stageOutcome(c);
-  if(out) return '<span class="wl-stage" style="width:auto;align-items:flex-end;text-align:right"><span class="wl-stage-l">'+out+'</span></span>';   // no "Check completed ·": the tab already says so
-  return '<span class="wl-stage'+(out?' wide':'')+'"><span class="wl-stage-l" style="color:'+st.col+'">'+h(st.label)+(out?'<span class="wl-stage-dot" aria-hidden="true">&middot;</span>'+out:'')+'</span>'+(st.segs?'<span class="wl-stage-bar" aria-hidden="true">'+
-    st.segs.split('').map(function(k){ return '<i style="background:'+WL_SEG[k]+'"></i>'; }).join('')+'</span>':'')+'</span>';
+  var pill;
+  if(isCompleted(c)){ var cs=completedStatus(c);
+    pill = cs==='notmatch' ? _pill('Not a match','#B42318','#FDECEC') : (cs==='inconclusive' ? _pill('Inconclusive','#5A6473','#ECEEF1') : _pill('Match','#1A7A3A','#E7F4EC'));
+  } else {
+    pill = stageInfo(c).label==='Check in progress' ? _pill('Check in progress','#185FA5','#EAF2FE') : _pill('Yet to start','#5A6473','#ECEEF1');
+  }
+  return '<span class="wl-stage" style="width:auto;align-items:flex-end;text-align:right">'+pill+'</span>';
 }
 /* timing badge next to the name: only Today and Delayed (no Upcoming); none once the check is done */
 function timingBadge(c){
@@ -1833,14 +1835,14 @@ function completedReport(s, c){
   }
   html+='<div style="padding:20px">';
   html+='<div class="rpt-headrow">'+avatar(c.name,44)+
-    '<div style="min-width:0;flex:1"><div class="rpt-name">'+h(c.name)+'</div><div class="rpt-meta">'+h(c.rhid+' · '+c.req)+'</div></div>'+
+    '<div style="min-width:0;flex:1"><div class="rpt-name">'+h(c.name)+'</div><div class="rpt-meta">'+h(c.rhid)+'</div></div>'+
     '<div class="rpt-acts">'+
       (!canDo('run')?'':'<button type="button" class="rh-btn '+(stale?'primary':'secondary')+' sm" onclick="'+(stale?'openReverify()':'openRerun()')+'"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>Run new check</button>')+
       '<button type="button" class="rh-actbtn" aria-label="Download report" onclick="downloadReport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4M5 21h14"/></svg><span class="tip">Download report</span></button>'+
       '<button type="button" class="rh-actbtn" aria-label="View activity" onclick="openActivity()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span class="tip">View activity</span></button>'+
     '</div>'+
   '</div>';
-  html+='<div class="rpt-fields">'+[{k:'Email',v:c.email||'-'},{k:'Phone',v:c.phone||'-'},{k:(dayDiff(c)>0?'Joined':'Joining date'),v:c.joining||fmtDate(c.joiningISO)||'-'}].map(function(f){
+  html+='<div class="rpt-fields">'+[{k:'Email',v:c.email||'-'},{k:'Phone',v:c.phone||'-'},{k:(dayDiff(c)>0?'Joined':'Joining date'),v:c.joining||fmtDate(c.joiningISO)||'-'},{k:'Job',v:c.req||'-'}].map(function(f){
     return '<div><div class="k">'+h(f.k)+'</div><div class="v">'+h(f.v)+'</div></div>'; }).join('')+'</div>';
   html+='<div class="rpt-vpanel'+(stale?' stale':'')+'">'+
     '<div class="rpt-vhead">'+
@@ -2232,7 +2234,7 @@ function findCandidateCard(ok){
     '<div style="font-size:12px;color:#747474;margin-top:8px;display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:#0076FB;flex-shrink:0"></span>Search anyone who\'s been hired, even if they\'re not on today\'s list</div>';
   if(ok.length){
     html+='<div style="margin-top:12px;border:1px solid #DDD;border-radius:6px;overflow:hidden">';
-    ok.forEach(function(x){ html+='<button type="button" onclick="pick(\''+x.id+'\')" style="display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;background:#fff;border:0;border-bottom:1px solid #E0E0E0;text-align:left;cursor:pointer;font-family:inherit">'+avatar(x.name,32)+'<span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">'+h(x.name)+'</span><span style="font-size:12.5px;color:#747474">'+h(x.rhid+' · '+x.req)+'</span></span></button>'; });
+    ok.forEach(function(x){ html+='<button type="button" onclick="pick(\''+x.id+'\')" style="display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;background:#fff;border:0;border-bottom:1px solid #E0E0E0;text-align:left;cursor:pointer;font-family:inherit">'+avatar(x.name,32)+'<span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">'+h(x.name)+'</span><span style="font-size:12.5px;color:#747474">'+h(x.rhid+(x.email?' · '+x.email:''))+'</span></span></button>'; });
     html+='</div>';
   } else if(s.q.trim().length>=2){ html+='<div class="note" style="margin-top:12px">No candidates match that search.</div>'; }
   html+='</div>';
@@ -2290,7 +2292,7 @@ function worklistView(){
   /* typed-search results dropdown (unchanged) */
   var hits=searchHits(), ok=hits.ok, typed=(s.q||'').trim().length>=2;
   var resultRows = typed ? (ok.length
-      ? ok.map(function(x){ return '<button type="button" onclick="pick(\''+x.id+'\')" style="display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;background:#fff;border:0;border-bottom:1px solid #EEF1F5;text-align:left;cursor:pointer;font-family:inherit">'+avatar(x.name,32)+'<span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">'+h(x.name)+'</span><span style="font-size:12.5px;color:#747474">'+h(x.rhid+' · '+x.req)+'</span></span></button>'; }).join('')
+      ? ok.map(function(x){ return '<button type="button" onclick="pick(\''+x.id+'\')" style="display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;background:#fff;border:0;border-bottom:1px solid #EEF1F5;text-align:left;cursor:pointer;font-family:inherit">'+avatar(x.name,32)+'<span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">'+h(x.name)+'</span><span style="font-size:12.5px;color:#747474">'+h(x.rhid+(x.email?' · '+x.email:''))+'</span></span></button>'; }).join('')
       : '<div style="padding:14px;font-size:13px;color:#747474">No candidates match that search.</div>') : '';
   var dropdown = typed ? '<div style="position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;background:#fff;border:1px solid #E5E9F0;border-radius:8px;box-shadow:0 10px 26px rgba(20,30,50,.14);overflow:hidden;max-height:340px;overflow-y:auto">'+resultRows+'</div>' : '';
 
@@ -2322,7 +2324,7 @@ function worklistView(){
     '<button type="button" class="wlf-btn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>'+
   '</div>';
   /* To verify / Completed as underline tabs, under the search */
-  var nReady=wlStatusRows('pending').filter(function(c){return stageInfo(c).label==='Ready to check';}).length;
+  var nReady=wlStatusRows('pending').filter(function(c){return stageInfo(c).label==='Yet to start';}).length;
   function wlTab(key,label,n){ var on=view===key;
     return '<button type="button" role="tab" aria-selected="'+on+'" class="wl-tab'+(on?' on':'')+'" onclick="setWlView(\''+key+'\')">'+h(label)+'<span class="cnt">'+n+'</span></button>'; }
   var hint = '';   // the worklist can't know a report is out of date
@@ -2342,8 +2344,8 @@ function worklistView(){
       var div=firstRow?'':'border-top:1px solid #EEF1F5;'; firstRow=false;
       // Completed rows have no kebab; others keep a 30px spacer so pills stay aligned
       var kebab = '';   // row menu (Change joining date / Not joining) removed 2026-11-05
-      var sub = h(c.rhid+' · '+c.req);
-      var upTag = '<span class="wl-when" style="margin:0 -3px">·</span><span class="wl-when">Joining date: '+h(fmtLong(c.joiningISO))+'</span>';   // no Today / Delayed pill
+      var sub = h(c.rhid+' · DOJ: '+fmtLong(c.joiningISO)+(c.email?' · '+c.email:''));   // email last: a long one is cut, never the RHID or date
+      var upTag = '';   // the name stands alone on the first line
       html+='<div class="wl-row" role="button" tabindex="0" onclick="pick(\''+c.id+'\')" style="'+div+'">'+
         candAvatar(c,42)+
         '<div class="wl-grow"><div class="wl-nameline" style="display:flex;align-items:center;gap:7px;min-width:0"><span class="wl-name" style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+h(c.name)+'</span>'+upTag+'</div>'+
@@ -2399,14 +2401,14 @@ function render(){
     var _band=midChangeBand(s);
     html += '<div class="rh-card"'+(_band?' style="padding:0;overflow:hidden"':'')+'>'+_band+(_band?'<div style="padding:20px">':'')+
       '<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">'+avatar(c.name,40)+
-        '<div style="min-width:0"><div style="font-size:16px;font-weight:600;line-height:1.4">'+h(c.name)+'</div><div style="font-size:13px;color:#747474;line-height:1.4">'+h(c.rhid+' · '+c.req)+'</div></div>'+
+        '<div style="min-width:0"><div style="font-size:16px;font-weight:600;line-height:1.4">'+h(c.name)+'</div><div style="font-size:13px;color:#747474;line-height:1.4">'+h(c.rhid)+'</div></div>'+
         '<div style="margin-left:auto;display:flex;align-items:center;gap:10px;flex-shrink:0">'+
           (SHOW_STAGE_BADGE ? '<span class="rh-chip chip-stage">'+h(c.stage)+'</span>' : '')+
           '<button type="button" class="rh-actbtn" aria-label="View activity" onclick="openActivity()" style="margin-left:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span class="tip">View activity</span></button>'+
         '</div>'+
       '</div>'+
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 20px">'+
-        [{k:'Email',v:c.email||'-'},{k:'Phone',v:c.phone||'-'},{k:'Joining date',v:c.joining||'-'}].map(function(f){
+        [{k:'Email',v:c.email||'-'},{k:'Phone',v:c.phone||'-'},{k:'Joining date',v:c.joining||'-'},{k:'Job',v:c.req||'-'}].map(function(f){
           return '<div><div style="font-size:13px;color:#747474;margin-bottom:3px">'+h(f.k)+'</div><div style="font-size:14px;font-weight:600;word-break:break-word">'+h(f.v)+'</div></div>';
         }).join('')+
       '</div>';
