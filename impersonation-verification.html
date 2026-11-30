@@ -306,7 +306,7 @@
    Not configurable (always on): photo quality checks, crop, the confirmation checkbox wording,
    reverify on a current report, the downloaded file name. */
 var IDV_ROLES = ['Admin','Recruiter','Hiring User','HM Admin','Hiring User ER','Approver','Onboarding user','Primary Recruiter'];
-var IDV_ROUNDS = ['Offered','Onboarding','Hired'];
+var IDV_ROUNDS = ['Offered','Document verification','Onboarding','Hired'];   // demo: each company's stages from Offered to Hired
 var IDV_INTERVIEW_ROUNDS = ['Round 1','Round 2','Round 3','Round 4'];
 var IDV_ALL_DOCUMENTS = ['Aadhaar card','PAN card','Driving licence','Passport','Voter ID card','Ration card','Employee ID card','Student ID card','OCI card','National ID card'];
 var IDV_TIMEZONES = [['IST','India (IST, UTC+5:30)',330],['UTC','UTC',0],['GST','Gulf (GST, UTC+4)',240],['SGT','Singapore (SGT, UTC+8)',480],['GMT','UK (GMT, UTC+0)',0],['EST','US Eastern (EST, UTC-5)',-300],['PST','US Pacific (PST, UTC-8)',-480]];
@@ -764,7 +764,7 @@ function secIntOld(){
 function secOnb(){
   var h=head('enabled','Onboarding impersonation check','Compares the onboarding photo with the candidate’s earlier photos and flags possible impersonators.');
   if(!S.enabled) return h;
-  h += grp('Rounds and access', '<div class="lbl'+(ERR.rounds?' bad-l':'')+'" style="margin-top:12px">Select the rounds to run the impersonation check <span class="req">*</span></div>'+cbList('rounds', IDV_ROUNDS)+errOf('rounds')+
+  h += grp('Rounds and access', '<div style="margin-top:12px">'+roundsIn('rounds','Select the rounds to run the impersonation check')+'</div>'+errOf('rounds')+
     '<div class="lbl'+(ERR['access.run']?' bad-l':'')+'" style="margin-top:22px">Select who can run checks <span class="req">*</span></div>'+cbList('access.run.roles', IDV_ROLES)+
     '<div class="lbl" style="margin-top:14px">Allow specific users</div>'+chips('access.run.users','Type email...','email')+errOf('access.run'));
   h += grp('Photos to compare', strip(secPhotos()));
@@ -845,8 +845,9 @@ S.ix.shRounds = ['Interview 1','Technical 1']; S.ix.shSchedRounds = ['Technical 
 var OPEN = null;
 var CARET = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function roundsIn(path, label){
-  var opts = SUB_OF[path] ? picked(SUB_OF[path]) : IDV_INTERVIEW_ROUNDS, cur = get(path)||[];
-  var shown = IDV_INTERVIEW_ROUNDS.filter(function(r){ return cur.indexOf(r)>=0; });
+  var all = path==='rounds' ? IDV_ROUNDS : IDV_INTERVIEW_ROUNDS;   // 'rounds' = the onboarding check's stages
+  var opts = SUB_OF[path] ? picked(SUB_OF[path]) : all, cur = get(path)||[];
+  var shown = all.filter(function(r){ return cur.indexOf(r)>=0; });
   var bad = ERR[path] && opts.length;   // when nothing is picked above, the error belongs to the field above
   return '<div class="ms'+(bad?' bad':'')+'"><div class="lbl">'+label+' <span class="req">*</span></div>'+
     (!opts.length ? '<div class="hint" style="margin-top:6px">Select interview rounds above first.</div>' :
