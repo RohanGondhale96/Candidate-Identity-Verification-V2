@@ -286,6 +286,7 @@
   .adv-hd{display:flex;align-items:center;justify-content:space-between;gap:16px}
   .adv-hd .adv-t{width:auto;flex:1}
   .adv-hd .lnk{flex-shrink:0;white-space:nowrap}
+  .adv-b > .row:first-child{padding-top:4px}
   @media (prefers-reduced-motion:reduce){.adv-c{transition:none}}
 </style>
 </head>
@@ -759,7 +760,7 @@ function secIntOld(){
       (X.video ? '<div class="sub">'+toggle('ix.videoSched','Allow scheduling interview only after video is available')+(X.videoSched?roundsIn('ix.videoRounds','Rounds where this applies'):'')+'</div>' : ''));
   }
   h += grp('Offer permissions and exceptions', toggle('ix.ipv','Allow recruiters to make offers only to candidates who are cleared in the interview impersonation check')+
-    (X.ipv ? toggle('ix.override','Allow recruiters to override offer restrictions and make an offer','Lets the recruiters added below make an offer to candidates who are marked as a breach, once they have confirmed the candidate’s identity another way.')+
+    (X.ipv ? toggle('ix.override','Exception: Allow recruiters to override the impersonation report & make offer','Lets the recruiters added below make an offer to candidates who are marked as a breach, once they have confirmed the candidate’s identity another way.')+
       (X.override ? '<div class="sub"><div class="lbl">Recruiters</div>'+chips('ix.emails','Type email...','email')+'</div>' : '') : ''));
   h += advHtml();
   return h;
