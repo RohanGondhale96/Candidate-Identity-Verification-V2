@@ -1001,10 +1001,10 @@ function sbTable(k, title, desc){
   var ok = S.thresholds[mk]!=='' && S.thresholds[rk]!=='' && m>=1 && m<=100 && r>=1 && r<=100 && m>r, dash='–';
   var err = ERR['thresholds.'+mk] || ERR['thresholds.'+rk] || (ok ? '' : (S.thresholds[mk]!=='' && S.thresholds[rk]!=='' && m<=r ? 'Needs review must start below Match.' : ''));
   return '<div class="sb">'+thRow(title, desc)+
-    '<div class="sb-w"><table class="sb-t"><thead><tr><th class="c-n">Score from</th><th class="c-n">Score to</th><th class="c-r">Result</th><th>What happens</th></tr></thead><tbody>'+
-      '<tr><td>'+sbIn(mk,'m')+'</td><td>100</td><td>Match</td><td class="ex">No review needed.</td></tr>'+
-      '<tr><td>'+sbIn(rk,'r')+'</td><td>'+(ok?m-1:dash)+'</td><td>Needs review</td><td class="ex">The recruiter reviews the photos and decides: Match, Not a match or Can’t confirm.</td></tr>'+
-      '<tr><td>0</td><td>'+(ok?r-1:dash)+'</td><td>Not a match</td><td class="ex">The recruiter can review it and override the AI’s result.</td></tr>'+
+    '<div class="sb-w"><table class="sb-t"><thead><tr><th class="c-n">Score to</th><th class="c-n">Score from</th><th class="c-r">Result</th><th>What happens</th></tr></thead><tbody>'+
+      '<tr><td>100</td><td>'+sbIn(mk,'m')+'</td><td class="r-m">Match</td><td class="ex">No review needed.</td></tr>'+
+      '<tr><td>'+(ok?m-1:dash)+'</td><td>'+sbIn(rk,'r')+'</td><td class="r-r">Needs review</td><td class="ex">The recruiter reviews the photos and decides: Match, Not a match or Can’t confirm.</td></tr>'+
+      '<tr><td>'+(ok?r-1:dash)+'</td><td>0</td><td class="r-n">Not a match</td><td class="ex">The recruiter can review it and override the AI’s result.</td></tr>'+
     '</tbody></table></div>'+(err?'<div class="err">'+err+'</div>':'')+
     '<button type="button" class="lnk" style="margin-top:16px" onclick="sbReset(\''+k+'\')">Reset to defaults</button></div>'; }
 function sbReset(k){ S.thresholds[k+'Match']=SB_DEF[k].m; S.thresholds[k+'Review']=SB_DEF[k].r;
@@ -1045,6 +1045,7 @@ draw();
   .sb-t tbody tr:nth-child(even) td{background:#F3F4F8}
   .sb-t .c-n{width:120px}.sb-t .c-r{width:150px}
   .sb-t td.ex{font-size:13px;color:var(--muted);line-height:1.5}
+  .sb-t td.r-m{color:#1A8A3A}.sb-t td.r-r{color:#B54708}.sb-t td.r-n{color:#D93025}   /* result text colours, text only */
   .sb-t input{width:64px;border:0;border-bottom:1px solid #9AA1AC;padding:5px 0;font-size:14px;outline:0;background:none;color:var(--ink);font-variant-numeric:tabular-nums}
   .sb-t input:focus{border-bottom:2px solid var(--blue);padding-bottom:4px}
   .sb-t input.bad{border-bottom-color:#D93025}
