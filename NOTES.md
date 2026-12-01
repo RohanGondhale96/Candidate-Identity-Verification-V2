@@ -24,15 +24,20 @@ looks like an accident.
   with an "Onboarding documents" toggle and a documents table where each row can be removed; Advanced settings has
   "Face match score" / "Document match score" as tables (Score from, Score to, Result, What happens): only the two
   starting scores can be edited, the rest follow; Reset to defaults under each table. Needs review = the recruiter
-  decides (Match, Not a match or Can't confirm); override only for Needs review and Not a match.
-- Review reasons became "Reasons for recruiter decisions on flagged photos": a blue info banner (Setup E-sign
-  Document pattern) explains that AI flags and a recruiter decides; two tables in the RH Offer Rejection reasons
-  pattern ("Recruiter decides the photo is Not a match", "Recruiter can't confirm the candidate's identity") with
+  decides (Match, Not a match or Can't confirm). Recruiters can override every result, Match included.
+- Review reasons became "Configure reasons for recruiter's final decisions on photo comparisons": a blue info banner
+  (Setup E-sign Document pattern) says AI marks Match / Needs review / Not a match and the recruiter can override to
+  make the final decision; two tables in the RH Offer Rejection reasons pattern ("Recruiter decides candidate's face
+  is not a match", "Recruiter can't confirm the candidate's face identity") with
   Add, click to edit, drag to reorder, delete with confirm, and Updated by (name, date and time). "Other" is always
   offered to recruiters, so it isn't a row or a checkbox.
 - Interview: Face match score example ("...it will be marked as a breach") follows the set score; Reset to defaults sits
   under each score (Face match, and Integrity on Shield), not in the header; the override toggle
   is "Exception: Allow recruiters to override the impersonation report & make offer".
+- Photo sources (2026-12-01): Application photo, Additional photo (new), Interview photos, Onboarding documents, each
+  with a one-line subline. Interview photos stays visible but disabled when the Interview impersonation check is off
+  (or runs with Shield), with a link to that check. Score tables list Score to before Score from; result text is
+  coloured (Match green, Needs review amber, Not a match red).
 - Decided 2026-12-01: keep the two vocabularies (Interview: cleared / breach; Onboarding: Match / Needs review / Not a match).
 
 ## Copy: photo-too-large message (2026-11-13)

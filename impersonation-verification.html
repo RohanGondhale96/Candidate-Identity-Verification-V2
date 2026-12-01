@@ -323,7 +323,7 @@ var IDV_DEFAULTS = {
     run:      { roles:['Admin','Recruiter','Onboarding user'], users:[] },  // runs checks, submits reports and reverifies (same person)
     interview:{ roles:['Admin','Recruiter'], users:[] }                    // can see interview photo reports
   },
-  photos: { application:true, interviews:true, interviewMode:'all', interviewRounds:['Round 1','Round 2','Round 3','Round 4'],
+  photos: { application:true, additional:true, interviews:true, interviewMode:'all', interviewRounds:['Round 1','Round 2','Round 3','Round 4'],
             documents:true, documentList:['Aadhaar card','PAN card','Driving licence'], documentTypes:['Aadhaar card','PAN card','Driving licence'],
             docSel:null, hideRules:[{p:'bill', re:false}, {p:'^(gg|gh|12|dob|nda|abc|xyz|test|misc|others)$', re:true}] },
   thresholds: { photoMatch:85, photoReview:50, docMatch:65, docReview:40 },
@@ -437,12 +437,21 @@ function secOffer(){
     (S.ix.ipv ? toggle('ix.override','Allow specific recruiters to override a breach and make an offer')+
       (S.ix.override ? '<div class="sub" style="padding-bottom:12px"><div class="lbl">Recruiters</div>'+chips('ix.emails','Type email...','email')+'</div>' : '') : '');
 }
+/* Interview photos stay visible when they can't be used: greyed out, toggle disabled, with how to turn them on */
+function ivOff(){
+  var why = !S.interviewCheck
+    ? 'Turn on the <button type="button" class="ivlnk" onclick="go(\'int\')">Interview impersonation check</button> to compare interview photos.'
+    : 'Available when the <button type="button" class="ivlnk" onclick="go(\'int\')">Interview impersonation check</button> runs with RH Impersonation.';
+  return '<div class="row dis"><div><div class="t">Interview photos</div><div class="hint" style="margin-top:4px">'+why+'</div></div>'+
+    '<label class="tg" title="Not available"><input type="checkbox" disabled aria-label="Interview photos (not available)"><span></span></label></div>';
+}
 function secPhotos(){
   return '<h2 class="sec-title">Photos to compare</h2>'+info('Select the photos to compare with the photo taken during onboarding.')+
-    toggle('photos.application','Application photo')+
+    toggle('photos.application','Application photo','Photo uploaded with the candidate’s job application.')+
+    toggle('photos.additional','Additional photo','Photos uploaded in the Additional photos section of the candidate’s profile.')+
     '<div class="block" style="padding:0;border:0"></div>'+
-    (S.interviewCheck && S.ix.method==='rh' ? toggle('photos.interviews','Interview photos') : '')+
-    toggle('photos.documents','Onboarding documents')+
+    (S.interviewCheck && S.ix.method==='rh' ? toggle('photos.interviews','Interview photos','Photos captured from the candidate’s interview recordings.') : ivOff())+
+    toggle('photos.documents','Onboarding documents','Photo on the documents the candidate submits during onboarding.')+
     (S.photos.documents ? '<div style="padding-bottom:10px">'+docRows()+
       (ERR['photos.documentTypes']?'<div class="err">'+ERR['photos.documentTypes']+'</div>':'')+
       '<button type="button" class="addmore" onclick="openDocs()">+ Add more</button></div>' : '')+
@@ -681,7 +690,7 @@ function validateBase(){
     if(!S.rounds.length) bad('rounds','Select at least one round.','basic');
     ['run'].forEach(function(k){ var a=S.access[k]; if(!a.roles.length && !a.users.length) bad('access.'+k,'Select at least one role or add a user.','basic'); });
   }
-  if(S.enabled && !S.photos.application && !(S.interviewCheck && S.ix.method==='rh' && S.photos.interviews) && !S.photos.documents) bad('photos','Turn on at least one kind of photo to compare.','photos');
+  if(S.enabled && !S.photos.application && !S.photos.additional && !(S.interviewCheck && S.ix.method==='rh' && S.photos.interviews) && !S.photos.documents) bad('photos','Turn on at least one kind of photo to compare.','photos');
   if(S.enabled && S.photos.documents && !S.photos.documentTypes.length) bad('photos.documentTypes','Add at least one document type.','photos');
   [['photoMatch','photoReview'],['docMatch','docReview']].forEach(function(p){
     var m=S.thresholds[p[0]], r=S.thresholds[p[1]];
@@ -1002,7 +1011,7 @@ function sbTable(k, title, desc){
   var err = ERR['thresholds.'+mk] || ERR['thresholds.'+rk] || (ok ? '' : (S.thresholds[mk]!=='' && S.thresholds[rk]!=='' && m<=r ? 'Needs review must start below Match.' : ''));
   return '<div class="sb">'+thRow(title, desc)+
     '<div class="sb-w"><table class="sb-t"><thead><tr><th class="c-n">Score to</th><th class="c-n">Score from</th><th class="c-r">Result</th><th>What happens</th></tr></thead><tbody>'+
-      '<tr><td>100</td><td>'+sbIn(mk,'m')+'</td><td class="r-m">Match</td><td class="ex">No review needed.</td></tr>'+
+      '<tr><td>100</td><td>'+sbIn(mk,'m')+'</td><td class="r-m">Match</td><td class="ex">The recruiter can review it and override the AI’s result.</td></tr>'+
       '<tr><td>'+(ok?m-1:dash)+'</td><td>'+sbIn(rk,'r')+'</td><td class="r-r">Needs review</td><td class="ex">The recruiter reviews the photos and decides: Match, Not a match or Can’t confirm.</td></tr>'+
       '<tr><td>'+(ok?r-1:dash)+'</td><td>0</td><td class="r-n">Not a match</td><td class="ex">The recruiter can review it and override the AI’s result.</td></tr>'+
     '</tbody></table></div>'+(err?'<div class="err">'+err+'</div>':'')+
@@ -1013,7 +1022,7 @@ function sbReset(k){ S.thresholds[k+'Match']=SB_DEF[k].m; S.thresholds[k+'Review
 function onbAdvHtml(){
   if(onbAdvErr()) ONB_ADV = true;
   var open = ONB_ADV, P = S.photos, iv = S.interviewCheck && S.ix.method==='rh' && P.interviews;
-  var photoOn = P.application || iv, body = '';
+  var photoOn = P.application || P.additional || iv, body = '';
   if(open){
     body = '<div class="adv-b">'+
       (photoOn ? sbTable('photo','Face match score','The score shows how closely the onboarding photo matches the candidate’s earlier photos.') : '')+
@@ -1054,6 +1063,12 @@ draw();
   .rr-instr{background:#EEF3FD;border-left:4px solid #2F6FDE;padding:20px 24px 18px;margin-top:10px}
   .rr-instr p{margin:0;font-size:14px;line-height:1.6;color:#2A2A2A;max-width:900px}
   .rr-instr b{font-weight:600}
+  .row.dis .t{color:#9AA1AC}
+  .row.dis .tg,.row.dis .tg input{cursor:not-allowed}
+  .row.dis .tg span{opacity:.5}
+  .ivlnk{border:0;background:none;padding:0;font:inherit;color:var(--blue);cursor:pointer}
+  .ivlnk:hover{text-decoration:underline}
+  .ivlnk:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
   .rr-intro{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0;max-width:860px}
   .rr-l{margin-top:28px}
   .rr-l + .rr-l{border-top:1px solid var(--line);padding-top:28px}
@@ -1092,8 +1107,8 @@ draw();
    S.reasons stays an array of strings (validation, save and reset are unchanged); who/when and the Other choice are
    kept per reason text in localStorage 'idvReasonMeta'. */
 var RR_LISTS = [
-  {key:'notmatch', title:'Recruiter decides the photo is Not a match', short:'Not a match'},
-  {key:'ignore', title:'Recruiter can’t confirm the candidate’s identity', short:'Can’t confirm'}
+  {key:'notmatch', title:'Recruiter decides candidate’s face is not a match', short:'Not a match'},
+  {key:'ignore', title:'Recruiter can’t confirm the candidate’s face identity', short:'Can’t confirm'}
 ];
 var RR_STAMP='28-11-2026, 12:49 PM', RR_ME='Anita Rao', RR_SEED=['Priya Nair','Rahul Mehta'], RR_MAX=80, RR_DLG=null, RR_DRAG=null;
 var RR_META = (function(){ var m=null; try{ m=JSON.parse(localStorage.getItem('idvReasonMeta')||'null'); }catch(e){} return m && typeof m==='object' ? m : {}; })();
@@ -1107,8 +1122,8 @@ var RR_GRIP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
 var RR_BIN='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 
 function rrSection(){
-  return '<section class="grp"><div class="gh"><h3>Reasons for recruiter decisions on flagged photos</h3></div>'+
-    '<div class="rr-instr"><p>When AI flags a candidate’s photos as <b>Needs review</b> or <b>Not a match</b>, recruiters review the flagged photos and make the final decision. If they decide <b>Not a match</b> or <b>Can’t confirm</b>, they must select a reason from the lists below. This keeps a clear record of why each decision was made.</p></div>'+
+  return '<section class="grp"><div class="gh"><h3>Configure reasons for recruiter’s final decisions on photo comparisons</h3></div>'+
+    '<div class="rr-instr"><p>When AI marks a candidate’s photo as <b>Match</b>, <b>Needs review</b> or <b>Not a match</b>, the recruiter can review it and override the result to make the final decision. While selecting the final decision, they must select a reason from the lists below.</p></div>'+
     RR_LISTS.map(function(L){
       var a=S.reasons[L.key];
       var rows = a.length ? a.map(function(t,i){
