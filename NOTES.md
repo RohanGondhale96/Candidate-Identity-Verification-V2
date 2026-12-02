@@ -38,6 +38,12 @@ looks like an accident.
   with a one-line subline. Interview photos stays visible but disabled when the Interview impersonation check is off
   (or runs with Shield), with a link to that check. Score tables list Score to before Score from; result text is
   coloured (Match green, Needs review amber, Not a match red).
+- Application photo follows the application form (CAF), per Praveen (2026-12-02): mandatory in CAF = locked on;
+  optional = normal toggle; not in CAF = shown disabled with "Add the Application photo field to the application
+  form to compare it." At least one photo source must stay on: "Select at least one photo source." shows in the
+  usual red error style under the section intro as soon as the last one is turned off, and Submit blocks on it
+  (disabled sources don't count). Demo default is optional; open the page with `?caf=mandatory` or `?caf=none`
+  to show the other states. Mock with a switcher for all three: https://claude.ai/artifact/HFdbghE3jkQLGFcEDbEtvb
 - Decided 2026-12-01: keep the two vocabularies (Interview: cleared / breach; Onboarding: Match / Needs review / Not a match).
 
 ## Copy: photo-too-large message (2026-11-13)

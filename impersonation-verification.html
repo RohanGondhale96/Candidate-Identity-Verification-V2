@@ -445,17 +445,46 @@ function ivOff(){
   return '<div class="row dis"><div><div class="t">Interview photos</div><div class="hint" style="margin-top:4px">'+why+'</div></div>'+
     '<label class="tg" title="Not available"><input type="checkbox" disabled aria-label="Interview photos (not available)"><span></span></label></div>';
 }
+/* Application photo follows the application form (CAF): mandatory there = locked on here; optional = admin's choice;
+   not in the form = shown disabled. Demo default is optional; open with ?caf=mandatory or ?caf=none to show the others. */
+var CAF = (function(){ try{ var m=/[?&]caf=(mandatory|optional|none)\b/.exec(location.search); return m?m[1]:'optional'; }catch(e){ return 'optional'; } })();
+function ivAvail(){ return S.interviewCheck && S.ix.method==='rh'; }
+function srcOn(path){
+  if(path==='photos.application') return CAF==='mandatory' || (CAF==='optional' && S.photos.application);
+  if(path==='photos.interviews') return ivAvail() && S.photos.interviews;
+  return !!get(path);
+}
+function srcCount(){ return ['photos.application','photos.additional','photos.interviews','photos.documents'].filter(srcOn).length; }
+/* at least one photo source: the error shows as soon as the last one is turned off */
+function srcSet(path, on){
+  set(path, on);
+  if(srcCount()===0) ERR.photos = 'Select at least one photo source.'; else delete ERR.photos;
+  draw();
+}
+function srcTg(path, label, desc){
+  return '<div class="row"><div><div class="t">'+label+'</div>'+(desc?'<div class="hint" style="margin-top:4px">'+desc+'</div>':'')+'</div>'+
+    '<label class="tg"><input type="checkbox" '+(get(path)?'checked':'')+' onchange="srcSet(\''+path+'\',this.checked)" aria-label="'+esc(label)+'"><span></span></label></div>';
+}
+function appRow(){
+  var desc = 'Photo uploaded with the candidate\u2019s job application.';
+  if(CAF==='mandatory') return '<div class="row lock"><div><div class="t">Application photo</div><div class="hint" style="margin-top:4px">'+desc+'</div></div>'+
+    '<label class="tg" title="Mandatory in the application form"><input type="checkbox" checked disabled aria-label="Application photo (always on)"><span></span></label></div>';
+  if(CAF==='none') return '<div class="row dis"><div><div class="t">Application photo</div><div class="hint" style="margin-top:4px">Add the Application photo field to the application form to compare it.</div></div>'+
+    '<label class="tg" title="Not available"><input type="checkbox" disabled aria-label="Application photo (not available)"><span></span></label></div>';
+  return srcTg('photos.application','Application photo',desc);
+}
 function secPhotos(){
+  if(CAF==='mandatory') S.photos.application = true;
   return '<h2 class="sec-title">Photos to compare</h2>'+info('Select the photos to compare with the photo taken during onboarding.')+
-    toggle('photos.application','Application photo','Photo uploaded with the candidate’s job application.')+
-    toggle('photos.additional','Additional photo','Photos uploaded in the Additional photos section of the candidate’s profile.')+
+    (ERR.photos?'<div class="err" style="margin:0 0 6px">'+ERR.photos+'</div>':'')+
+    appRow()+
+    srcTg('photos.additional','Additional photo','Photos uploaded in the Additional photos section of the candidate\u2019s profile.')+
     '<div class="block" style="padding:0;border:0"></div>'+
-    (S.interviewCheck && S.ix.method==='rh' ? toggle('photos.interviews','Interview photos','Photos captured from the candidate’s interview recordings.') : ivOff())+
-    toggle('photos.documents','Onboarding documents','Photo on the documents the candidate submits during onboarding.')+
+    (ivAvail() ? srcTg('photos.interviews','Interview photos','Photos captured from the candidate\u2019s interview recordings.') : ivOff())+
+    srcTg('photos.documents','Onboarding documents','Photo on the documents the candidate submits during onboarding.')+
     (S.photos.documents ? '<div style="padding-bottom:10px">'+docRows()+
       (ERR['photos.documentTypes']?'<div class="err">'+ERR['photos.documentTypes']+'</div>':'')+
-      '<button type="button" class="addmore" onclick="openDocs()">+ Add more</button></div>' : '')+
-    (ERR.photos?'<div class="err">'+ERR.photos+'</div>':'');
+      '<button type="button" class="addmore" onclick="openDocs()">+ Add more</button></div>' : '');
 }
 /* Candidate Portal documents (demo data, about 150): each upload's document name and the kits that collect it.
    Names are free text in the kits, so the same document appears under several spellings. */
@@ -690,7 +719,7 @@ function validateBase(){
     if(!S.rounds.length) bad('rounds','Select at least one round.','basic');
     ['run'].forEach(function(k){ var a=S.access[k]; if(!a.roles.length && !a.users.length) bad('access.'+k,'Select at least one role or add a user.','basic'); });
   }
-  if(S.enabled && !S.photos.application && !S.photos.additional && !(S.interviewCheck && S.ix.method==='rh' && S.photos.interviews) && !S.photos.documents) bad('photos','Turn on at least one kind of photo to compare.','photos');
+  if(S.enabled && !srcCount()) bad('photos','Select at least one photo source.','photos');
   if(S.enabled && S.photos.documents && !S.photos.documentTypes.length) bad('photos.documentTypes','Add at least one document type.','photos');
   [['photoMatch','photoReview'],['docMatch','docReview']].forEach(function(p){
     var m=S.thresholds[p[0]], r=S.thresholds[p[1]];
@@ -1069,6 +1098,8 @@ draw();
   .ivlnk{border:0;background:none;padding:0;font:inherit;color:var(--blue);cursor:pointer}
   .ivlnk:hover{text-decoration:underline}
   .ivlnk:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .row.lock .tg,.row.lock .tg input{cursor:not-allowed}
+  .row.lock .tg span{opacity:.6}
   .rr-intro{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0;max-width:860px}
   .rr-l{margin-top:28px}
   .rr-l + .rr-l{border-top:1px solid var(--line);padding-top:28px}
