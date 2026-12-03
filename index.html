@@ -482,6 +482,47 @@
   .rpt-print .pp-foot{margin-top:18px;padding-top:8px;border-top:1px solid #D5D5D5;font-size:10.5px;color:#666}
 
   .rpt-print .pd-logo{display:block;height:24px;width:auto}
+  /* downloaded report, interview report style (3 Dec 2026) */
+  .pd2 .pd2-band{background:#000;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;margin:-48px -52px 22px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .rh-repview.rv-embed .pd2 .pd2-band{margin:-24px -26px 22px}
+  .pd2 .pd2-band .pd-logo{filter:brightness(0) invert(1)}
+  .pd2 .pd2-band .pd-hr-right{color:#D0D4DA;font-size:11px}
+  .pd2 .rpt-headrow{margin-bottom:16px}
+  .pd2 .rpt-fields{grid-template-columns:repeat(4,minmax(0,1fr));margin:2px 0 18px}
+  .pd2 .rpt-vpanel{background:#fff;padding:0;overflow:hidden}
+  .pd2 .rpt-vhead{background:#F7F8FA;padding:14px 18px}
+  .pd2 .rpt-vbadge{font-size:13px;font-weight:600;padding-right:0}
+  .pd2 .rpt-stable{margin-top:0;padding:0 16px}
+  .pd2 .rpt-srow{cursor:default}
+  .pd2 .rpt-srow:hover{background:none}
+  .pd2 .rpt-card{border:0;border-radius:0;box-shadow:none;border-top:1px solid #E0E3E8;margin-bottom:0}
+  .pd2 .rpt-cardhead{padding:16px 0 14px}
+  .pd2 .rpt-cardsub{font-size:12.5px;color:#747474;margin-top:2px}
+  .pd2 .rpt-cardbody{padding:0 0 20px}
+  .pd2 .pd2-bar{margin-top:16px;padding:11px 13px;border-radius:8px;font-size:13px;line-height:1.5;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .pd2 .pd2-bar b{font-weight:600}
+  .pd2 .pd2-bar.ok{background:#E7F4EC;border:0.5px solid #BFE0C9;color:#1a6b34}
+  .pd2 .pd2-bar.no{background:#FDECEC;border:0.5px solid #F1B0B0;color:#B42318}
+  .pd2 .pd2-bar.amber{background:#FBF1DE;border:0.5px solid #EAD9AE;color:#8a6414}
+  .pd2 .pd2-bar.grey{background:#F1F2F4;border:0.5px solid #E0E3E8;color:#5A6473}
+  .pd2 .pp-foot{line-height:1.5;font-size:11.5px}
+  /* on screen (View report), more than 6 results scroll inside Overall status; a printout lists them all */
+  .rh-repview .pd2 .rpt-stable.sc{max-height:216px;overflow-y:auto;pointer-events:auto;padding:0}
+  .rh-repview .pd2 .rpt-stable.sc .rpt-srow{position:relative;height:36px;padding:0 18px;border-bottom:0}
+  .rh-repview .pd2 .rpt-stable.sc .rpt-srow:hover{background:#EEF1F6}
+  .rh-repview .pd2 .rpt-stable.sc .rpt-srow::after{content:'';position:absolute;left:18px;right:18px;bottom:0;border-bottom:1px solid #EEF1F5}
+  .rh-repview .pd2 .rpt-stable.sc .rpt-srow:last-child::after{display:none}
+  .rh-repview .pd2 .rpt-stable.sc::-webkit-scrollbar{width:8px}
+  .rh-repview .pd2 .rpt-stable.sc::-webkit-scrollbar-track{background:#F1F2F4;border-radius:8px;margin:6px 0}
+  .rh-repview .pd2 .rpt-stable.sc::-webkit-scrollbar-thumb{background:#C6C6C6;border-radius:8px}
+  @media(max-width:600px){.rh-repview .pd2 .pd2-band{margin:-24px -18px 22px;padding:18px}.pd2 .rpt-fields{grid-template-columns:1fr 1fr}}
+  @media print{
+    .rpt-print.pd2 .pd2-band{margin:0 -14mm 18px !important;padding:16px 14mm !important}
+    .pd2 .rpt-fields{grid-template-columns:repeat(2,max-content);column-gap:56px}
+    .rh-repview .pd2 .rpt-stable.sc{max-height:none !important;overflow:visible !important;padding:0 16px}
+    .rh-repview .pd2 .rpt-stable.sc .rpt-srow{height:auto;padding:9px 2px;border-bottom:1px solid #EEF1F5}
+    .rh-repview .pd2 .rpt-stable.sc .rpt-srow::after{display:none}
+  }
   /* report-only view (embedded in the candidate page) */
   body.rv-embed-body{background:#fff}
   .rh-repview.rv-embed{position:static;inset:auto;background:none;display:block;z-index:auto}
@@ -1965,18 +2006,70 @@ function withState(patch, fn){
    everything clickable hidden, every comparison open, photos smaller, plus a print header and footer. */
 /* RippleHire logo for the report header (PNG from the brand team; swap for the SVG when available) */
 var RH_LOGO='data:image/png;base64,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';
+/* every time in the downloaded report is in UTC (times are recorded in IST in this prototype) */
+function utc(t){
+  t=String(t==null?'':t).replace(/ IST$/,'');
+  var m=/^(.*?)(\d{1,2}) (\w{3}) (\d{4}), (\d{1,2}):(\d{2})$/.exec(t);
+  if(!m) return t;
+  var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var d=new Date(Date.UTC(+m[4], MO.indexOf(m[3]), +m[2], +m[5], +m[6]) - 330*60000);
+  var pad=function(n){ return (n<10?'0':'')+n; };
+  return m[1]+(m[2].length===2?pad(d.getUTCDate()):d.getUTCDate())+' '+MO[d.getUTCMonth()]+' '+d.getUTCFullYear()+', '+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+' UTC';
+}
+/* the result bar under a comparison: "<Result>: <why>", text only */
+function pdBar(r, c){
+  if(isRemovedRow(r)) return '<div class="pd2-bar grey"><b>Removed:</b> This photo was removed after the check ran, so it’s left out of the result.</div>';
+  var b=badgeInfo(r), o=r.review?codeOutcome(r.review):null, st=photoState(r);
+  var by=r.reviewedBy||(c.wl&&c.wl.by)||'A. Sharma', why=r.reasonLabel||r.reason, txt;
+  if(o) txt='Reviewed by '+by+((o!=='pos' && why)?' · '+why:'');
+  else if(st==='cant') txt=cantReason(r);
+  else if(st==='match') txt=matchReason(r);
+  else if(st==='nomatch') txt=aiReason(r)+'.';
+  else txt=causeText(r);
+  var tone = b.t==='Match' ? 'ok' : (b.t==='Not a match' ? 'no' : (b.t==='Needs review' ? 'amber' : 'grey'));
+  return '<div class="pd2-bar '+tone+'"><b>'+h(b.t)+':</b> '+h(txt)+'</div>';
+}
+/* Downloaded report (and the View report preview), in the interview report's style (3 Dec 2026).
+   Built from the saved rows; the Completed tab page is a separate screen and is not changed. */
 function reportPrintDoc(s, c){
-  var dec=s.decision, hh=s.entry||{}, old=isSuperseded(hh);
-  var page=withState({decision:dec, rows:s.rows||[], entry:hh, photo:s.photo, openRows:{}, _noStale:old},
-    function(){ return completedReport(state, c); });
-  var out='<div class="rpt-print"><table class="pp-frame"><thead><tr><td><div class="pp-sp"></div></td></tr></thead><tfoot><tr><td><div class="pp-sp"></div></td></tr></tfoot><tbody><tr><td>';
-  out+='<div class="pd-head"><div><img class="pd-logo" src="'+RH_LOGO+'" alt="RippleHire"></div>'+
-       '<div class="pd-hr-right"><div>Report '+h(reportId(c))+'</div>'+(old?'<div>Version '+reportVersion(hh)+' of '+submittedReports(c.id).length+' (superseded)</div>':'')+'</div></div>';
-  out+='<div class="pd-rule"></div>';
-  out+='<div class="rpt-pp">'+page+'</div>';
-  out+='<div class="pp-foot">Confidential. Contains the candidate’s personal data, including face images.</div>';
-  out+='</td></tr></tbody></table></div>';
-  return out;
+  var dec=s.decision, hh=s.entry||{}, old=isSuperseded(hh), rows=s.rows||[];
+  var _tz=COMPANY_TZ; COMPANY_TZ='UTC';   // every tz() inside the document reads UTC
+  try{ return withState({decision:dec, rows:rows, entry:hh, photo:s.photo, openRows:{}, _noStale:old}, function(){
+    var stale=!!(c&&c.staleInfo) && !old;
+    var vv=reportVerdict(rows), inconc=(vv.tier==='inconclusive');
+    var vcol=inconc?'#5F5E5A':(vv.confirmed?'#1a8a3a':'#D93025'), vword=inconc?'Inconclusive':(vv.confirmed?'Match':'Not a match');
+    var by=(dec&&dec.by)||(c.wl&&c.wl.by)||'A. Sharma';
+    var doj=c.joining||fmtLong(c.joiningISO);
+    var out='<div class="rpt-print pd2"><table class="pp-frame"><thead><tr><td><div class="pp-sp"></div></td></tr></thead><tfoot><tr><td><div class="pp-sp"></div></td></tr></tfoot><tbody><tr><td>';
+    out+='<div class="pd2-band"><img class="pd-logo" src="'+RH_LOGO+'" alt="RippleHire">'+
+      (old?'<div class="pd-hr-right">Version '+reportVersion(hh)+' of '+submittedReports(c.id).length+' (superseded)</div>':'')+'</div>';
+    if(stale) out+='<div class="rpt-ood" style="margin-bottom:16px"><div class="tx"><h3>'+h(staleTitle(c))+'</h3><p>'+h(staleSentence(c))+'</p></div></div>';
+    out+='<div class="rpt-headrow">'+avatar(c.name,44)+'<div style="min-width:0;flex:1"><div class="rpt-name">'+h(c.name)+'</div>'+
+      '<div class="rpt-meta">'+h([c.rhid, c.req, 'DOJ: '+doj].filter(Boolean).join(' · '))+'</div></div></div>';
+    out+='<div class="rpt-fields">'+[['Report submitted', by+' · '+utc((dec&&dec.at)||'')],['Report ID', reportId(c)]].map(function(f){
+      return '<div><div class="k">'+h(f[0])+'</div><div class="v">'+h(f[1])+'</div></div>'; }).join('')+'</div>';
+    out+='<div class="rpt-vpanel"><div class="rpt-vhead"><div class="rpt-vleft"><div class="rpt-vtext">Overall status</div></div>'+
+      '<span class="rpt-vbadge" style="color:'+vcol+'">'+vword+'</span></div>'+
+      '<div class="rpt-stable'+(rows.length>6?' sc':'')+'">'+rows.map(function(r){
+        return '<div class="rpt-srow"><span class="s-name"><span class="s-lbl">'+h(r.label)+'</span></span><span class="s-badge">'+resultText(r)+'</span></div>'; }).join('')+'</div></div>';
+    out+='<div style="height:16px"></div>';
+    rows.forEach(function(r){
+      var seed=(c?c.id:'')+r.label;
+      var sub=[r.by?'Interviewer: '+r.by:'', r.carried?'Carried over from the '+r.carried+' report':''].filter(Boolean).join(' · ');
+      var panes = isRemovedRow(r) ? removedPanes(r, c)
+        : '<div class="rpt-panes" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+
+            photoCard('', photoTile(r,seed,'contain'), h(r.label||'Photo'), h(utc(r.date)))+
+            photoCard('', uploadedImg('contain'), joinPhotoLabel(hh), h(utc(photoStamp(c, hh))))+'</div>';
+      out+='<article class="rpt-card"><div class="rpt-cardhead"><div style="flex:1;min-width:0"><div class="rpt-cardname">'+h(r.label)+'</div>'+
+          (sub?'<div class="rpt-cardsub">'+h(sub)+'</div>':'')+'</div><div class="rpt-cardright">'+resultBadge(r)+'</div></div>'+
+        '<div class="rpt-cardbody">'+panes+pdBar(r, c)+
+          (stale && isChangedRow(c,r) ? amberNoteBox('This is the photo compared on '+submitShort(dec)+'. The new one hasn’t been compared yet.') : '')+
+        '</div></article>';
+    });
+    out+='<div class="pp-foot">This is a highly confidential document. Any use of such data other than for its original purpose will require the explicit and written permission of &lt;Company name&gt;. <b>In the absence of such permission, any publishing or wrongful use of such data will be considered as a breach of contract.</b></div>';
+    out+='</td></tr></tbody></table></div>';
+    return out;
+  }); } finally { COMPANY_TZ=_tz; }
 }
 
 /* ================= WORKLIST (single list, filters, attention, pagination) ================= */

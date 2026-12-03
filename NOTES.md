@@ -2159,3 +2159,28 @@ Tests: 350 pass.
   "A. Sharma · yet to compare". Saved data is unchanged (the photo state is still `pending`).
 
 Tests: 350 pass.
+
+### Downloaded report in the interview report's style (3 Dec 2026)
+The downloaded report and the View report preview (`reportPrintDoc`) now match the Interview Impersonation report. They are built from the saved rows. The Completed tab page (`completedReport`) is a separate screen and is not changed.
+- **Header:** black band with the white RippleHire logo. An older version shows "Version n of m (superseded)" on the right of the band.
+- **Under the name:** "RH48213 · Senior Backend Engineer · DOJ: 3 Aug 2026". Candidate details sit with the candidate; Email and Phone are not in the document.
+- **Report details row:** **Report submitted** ("A. Sharma · 3 Aug 2026, 04:50 UTC", name first) and **Report ID** only.
+- **Overall status:** one row per photo with its result as coloured text.
+  - On screen, more than 6 results scroll inside the box (6 rows of 36px show, thin grey scroll bar, full-width hover).
+  - A printout or PDF lists every row, because paper can't scroll.
+- **Each comparison:** the photo name and "Interviewer: …" for a round, with the result pill on the right. Under the photos is a text-only result bar (no icons):
+  - green **Match:** why, or "Reviewed by A. Sharma"
+  - red **Not a match:** "Reviewed by A. Sharma · reason"
+  - grey **Unverifiable:** / **Can't confirm:** with the reason
+  - amber **Needs review:**
+- **Times:** every time in the document is in **UTC** (`utc()`, and `tz()` reads UTC while the document is built). The app's screens keep the company timezone.
+- **Removed:**
+  - the "Overall status / What it means" legend
+  - the thin rule under the header
+  - the "Photo comparisons" label
+- **Footer:** the interview report's legal footer.
+- **Mocks:**
+  - https://claude.ai/artifact/EpVMKcsvJ57mvFJuRFYkAQ (final)
+  - https://claude.ai/artifact/STQqmsbMxfToiPAqPSZ1gH
+  - https://claude.ai/artifact/B7sYQWeeYr9S7bXYwgANpa
+- **Source changes:** made by `source/fix_report_iv_style.py`. Tests by `source/fix_tests_report_iv.py` (357 pass).
