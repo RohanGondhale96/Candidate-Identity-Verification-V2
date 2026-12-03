@@ -929,7 +929,7 @@ function topnav(){
     '<div class="rh-logo">RippleHire</div>'+
   '</div><div class="rh-accent"></div>';
 }
-function pageTitle(){ var t = state.cand ? 'Verify '+state.cand.name : 'Onboarding impersonation check';
+function pageTitle(){ var t = state.cand ? ((state.done && state.decision ? 'Result: ' : 'Verify ')+state.cand.name) : 'Onboarding impersonation check';
   try{ if(document.title!==t) document.title=t; }catch(e){}
   return t; }
 function pageheader(){
@@ -1037,8 +1037,8 @@ function aiStateLabel(r){ var st=photoState(r); return st==='cant'?"Unverifiable
 
 /* the human's action on a flagged row (structured, non-binding on the number) */
 var ACTIONS = { same:'Same person', notmatch:'Not a match', ignore:'Can\'t confirm' };
-/* reasons come from the admin (Review reasons); "Other" is always the last option and asks for a note */
-function reasonList(action){ var r=(IDV.reasons||{})[action==='notmatch'?'notmatch':'ignore']||[]; return r.filter(function(x){ return x && String(x).toLowerCase()!=='other'; }).concat(['Other']); }
+/* reasons come from the admin only (no "Other": decided on purpose, 3 Dec 2026) */
+function reasonList(action){ var r=(IDV.reasons||{})[action==='notmatch'?'notmatch':'ignore']||[]; return r.filter(function(x){ return x && String(x).trim(); }); }
 /* the submitted report's status chip, keyed by the banner tier */
 var SUBMIT_STATUS = { match:{t:'Verified',c:'#1a8a3a',bg:'#E7F4EC'}, reviewed:{t:'Verified',c:'#1a8a3a',bg:'#E7F4EC'}, review:{t:'Needs review',c:'#B7791F',bg:'#FBF1DE'}, mismatch:{t:'Not verified',c:'#D93025',bg:'#FDECEC'}, inconclusive:{t:'Inconclusive',c:'#5F5E5A',bg:'#F1EFE8'} };
 /* completed report speaks in Match / Not a match, not Verified / Not verified (a finished check is one or the other) */

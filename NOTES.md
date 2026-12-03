@@ -2208,3 +2208,16 @@ The downloaded report and the View report preview (`reportPrintDoc`) now match t
   - Picking an option closes the menu, and All clears the filter (`wlSetStage`).
 - **Step scripts:** `feedback-steps-pravin/step31.py` and `step32.py`.
 - **Tests:** `source/fix_tests_details_popover.py`. 361 pass.
+
+### "Result: <name>" and no "Other" reason (3 Dec 2026)
+- **Header inside a candidate:**
+  - "Verify <name>" while the check is to do or in progress.
+  - **"Result: <name>"** once the report is submitted (`state.done && state.decision`). This also applies to an older version and to the browser tab title.
+  - It goes back to "Verify <name>" once Run new check starts. While the Run new check pop-up is only open, it still says Result.
+  - We avoided "Report", because the downloaded report looks different from this page.
+- **No "Other" reason, decided on purpose:**
+  - The Not a match and Can't confirm pop-ups list only the reasons the admin set up. There is no "Other" and no note field.
+  - The check page now matches the Impersonation Verification admin, which never showed "Other".
+  - Admin leftover, still to change, and only through a separate mock first: the add-reason error "'Other' is always offered to recruiters…" is no longer true.
+- **Step scripts:** `feedback-steps-pravin/step33.py` and `step34.py`.
+- **Tests:** `source/fix_tests_result_no_other.py`. 360 pass, with the Other-note tests replaced.
