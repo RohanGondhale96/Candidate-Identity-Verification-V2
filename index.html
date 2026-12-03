@@ -237,6 +237,19 @@
   .rpt-acts .rh-actbtn{width:38px;height:38px;margin-left:0}
   .rpt-vpanel{background:#F7F8FA;border:1px solid #E5E9F0;border-radius:12px;padding:14px 16px}
   .rpt-vpanel.stale{background:#F4F5F7}
+  /* Completed page: grey header only, white list; more than 5 results scroll (5 rows of 40px show) */
+  .rpt-vpanel.cp{background:#fff;padding:0;overflow:hidden}
+  .rpt-vpanel.cp .rpt-vhead{background:#F7F8FA;padding:14px 18px;border-bottom:1px solid #E5E9F0}
+  .rpt-vpanel.cp.stale .rpt-vhead{background:#F4F5F7}
+  .rpt-vpanel.cp .rpt-stable{margin-top:0;border-top:0;padding:0}
+  .rpt-vpanel.cp .rpt-srow{position:relative;height:40px;padding:0 18px;border-bottom:0}
+  .rpt-vpanel.cp .rpt-srow::after{content:'';position:absolute;left:18px;right:18px;bottom:0;border-bottom:1px solid #EEF1F5}
+  .rpt-vpanel.cp .rpt-srow:last-child::after{display:none}
+  .rpt-vpanel.cp .rpt-stable.sc{max-height:200px;overflow-y:auto}
+  .rpt-vpanel.cp .rpt-stable.sc::-webkit-scrollbar{width:8px}
+  .rpt-vpanel.cp .rpt-stable.sc::-webkit-scrollbar-track{background:#F1F2F4;border-radius:8px;margin:6px 0}
+  .rpt-vpanel.cp .rpt-stable.sc::-webkit-scrollbar-thumb{background:#C6C6C6;border-radius:8px}
+  .rpt-vpanel.cp .rpt-stable.sc::-webkit-scrollbar-thumb:hover{background:#929292}
   .rpt-vhead{display:flex;align-items:center;gap:12px;padding:0 2px}
   .rpt-vleft{flex:1;min-width:0}
   .rpt-vbadge{flex-shrink:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;font-weight:600}
@@ -1757,7 +1770,7 @@ function reportFeed(s, c){
 var _RMON2={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
 function cap(s){ s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1); }
 function shortDay(dstr){ return String(dstr||'').replace(/\s+\d{4}\b.*$/,''); }   // "16 Aug 2026" -> "16 Aug"
-function metaJoinLine(c){ var jd=c.joining||fmtDate(c.joiningISO); var verb=(dayDiff(c)>0)?'Joined':'Joins'; return c.rhid+' · '+c.req+' · '+verb+' '+jd; }
+function metaJoinLine(c){ var jd=c.joining||fmtDate(c.joiningISO); return c.rhid+' · '+c.req+' · DOJ: '+jd; }
 /* downloaded file name: <RHID>-IdentityCheck-<report id>[-v<N>] (-vN only for an older, replaced version) */
 function reportFileName(c, hh){
   var base=(c.rhid||'RH')+'-IdentityCheck-'+reportId(c);
@@ -1883,16 +1896,16 @@ function completedReport(s, c){
       '<button type="button" class="rh-actbtn" aria-label="View activity" onclick="openActivity()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span class="tip">View activity</span></button>'+
     '</div>'+
   '</div>';
-  html+='<div class="rpt-fields">'+[{k:'Email',v:c.email||'-'},{k:'Phone',v:c.phone||'-'},{k:(dayDiff(c)>0?'Joined':'Joining date'),v:c.joining||fmtDate(c.joiningISO)||'-'},{k:'Job',v:c.req||'-'}].map(function(f){
+  html+='<div class="rpt-fields">'+[{k:'Email',v:c.email||'-'},{k:'Phone',v:c.phone||'-'},{k:'Joining date',v:c.joining||fmtDate(c.joiningISO)||'-'},{k:'Job',v:c.req||'-'}].map(function(f){
     return '<div><div class="k">'+h(f.k)+'</div><div class="v">'+h(f.v)+'</div></div>'; }).join('')+'</div>';
-  html+='<div class="rpt-vpanel'+(stale?' stale':'')+'">'+
+  html+='<div class="rpt-vpanel cp'+(stale?' stale':'')+'">'+
     '<div class="rpt-vhead">'+
       '<div class="rpt-vleft"><div class="rpt-vtext">Overall status</div>'+
         (verdictNote?'<div class="rpt-vsub">'+h(verdictNote)+'</div>':'')+
         '<div class="rpt-vsub">Submitted by '+h(by)+' · '+h(tz(submittedAt))+'</div></div>'+
       '<span class="rpt-vbadge" style="color:'+vcol+'">'+h(verdictWord)+'</span>'+
     '</div>'+
-    '<div class="rpt-stable">'+ rows.map(function(r,i){
+    '<div class="rpt-stable'+(rows.length>5?' sc':'')+'">'+ rows.map(function(r,i){
       return '<button type="button" class="rpt-srow" onclick="scrollToRow('+i+')">'+
         '<span class="s-name"><span class="s-lbl">'+h(r.label)+'</span>'+(isChangedRow(c,r)?changeTag(changeFor(c,r)):'')+'</span>'+
         '<span class="s-badge">'+resultText(r)+'</span>'+

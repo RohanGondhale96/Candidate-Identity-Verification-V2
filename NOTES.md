@@ -2184,3 +2184,12 @@ The downloaded report and the View report preview (`reportPrintDoc`) now match t
   - https://claude.ai/artifact/STQqmsbMxfToiPAqPSZ1gH
   - https://claude.ai/artifact/B7sYQWeeYr9S7bXYwgANpa
 - **Source changes:** made by `source/fix_report_iv_style.py`. Tests by `source/fix_tests_report_iv.py` (357 pass).
+
+### Completed page: Overall status box and "Joining date" (3 Dec 2026)
+- **Overall status box on the Completed candidate page:**
+  - Only the header ("Overall status", the Submitted by line and the result) is grey. The list of photos under it is white.
+  - With more than 5 results, the list shows 5 rows and scrolls, with the same thin grey scroll bar as the downloaded report.
+  - The hover highlight runs edge to edge, and clicking a row still jumps to that comparison.
+  - In the code: `rpt-vpanel cp`, with `rpt-stable sc` when there are more than 5 rows.
+- **"Joining date" always, never "Joined":** a joining date that has passed doesn't mean the candidate actually joined. The unused `metaJoinLine` now says "DOJ:".
+- **Source changes:** made by `source/fix_completed_status_box.py`. Tests: 358 pass.
