@@ -2193,3 +2193,18 @@ The downloaded report and the View report preview (`reportPrintDoc`) now match t
   - In the code: `rpt-vpanel cp`, with `rpt-stable sc` when there are more than 5 rows.
 - **"Joining date" always, never "Joined":** a joining date that has passed doesn't mean the candidate actually joined. The unused `metaJoinLine` now says "DOJ:".
 - **Source changes:** made by `source/fix_completed_status_box.py`. Tests: 358 pass.
+
+### Candidate details popover and a single-choice To verify filter (3 Dec 2026)
+- **Worklist row:** reads "RH48213 · DOJ: 3 Aug 2026 ⌄", and the email is no longer in the row.
+  - The arrow after the DOJ opens a **Candidate details** popover with Job, Email and Phone. This is the RH candidate card's "Job board ⌄ / Sourcing details" pattern: white popover, grey semibold title with a divider under it, grey labels and dark values.
+  - Hovering over the arrow, or focusing it with the keyboard, shows the tooltip "Candidate details" (the existing `.tip` pattern). The tooltip hides while the popover is open.
+  - Clicking the arrow does not open the candidate.
+  - The popover closes on an outside click, on Esc or on a second click. Only one is open at a time, and a missing value shows "-".
+  - Search still matches by email, and the search results still show "RHID · email".
+  - The DOJ stays in the row because the list is sorted and worked by joining date.
+- **To verify filter:** with only two stages, ticking both used to jump back to All.
+  - It is now the same single-choice list as the Completed filter: All / Yet to start / Check in progress, with counts.
+  - There is no "Stage" heading, divider or tick boxes.
+  - Picking an option closes the menu, and All clears the filter (`wlSetStage`).
+- **Step scripts:** `feedback-steps-pravin/step31.py` and `step32.py`.
+- **Tests:** `source/fix_tests_details_popover.py`. 361 pass.

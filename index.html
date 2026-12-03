@@ -606,6 +606,19 @@
   .rh-totop:focus-visible{outline:2px solid #0076FB;outline-offset:2px}
   .rh-totop svg{width:18px;height:18px}
   @media (prefers-reduced-motion:reduce){ .rh-totop{transition:none} }
+
+  /* "Candidate details" popover from the worklist row (RH "Sourcing details" pattern) */
+  .wl-det{border:0;background:none;padding:0;margin-left:4px;width:20px;height:20px;display:inline-grid;place-items:center;vertical-align:middle;color:#5A6473;cursor:pointer;border-radius:4px}
+  .wl-det:hover{color:#2A2A2A}
+  .wl-det:focus-visible{outline:2px solid #0076FB;outline-offset:1px}
+  .wl-det.tip::after{left:-6px}
+  .wl-det[aria-expanded="true"]::after{display:none}   /* no tooltip while the popover is open */
+  .wl-row .wl-sub{overflow:visible !important}   /* the line is short now; lets the tooltip show below the arrow */
+  .wl-pop{position:absolute;z-index:60;min-width:300px;max-width:380px;background:#fff;border-radius:6px;box-shadow:0 2px 14px rgba(20,30,50,.16);font-size:14px;color:#2A2A2A}
+  .wl-pop .hd{padding:14px 16px 12px;font-size:15px;font-weight:600;color:#747474;border-bottom:1px solid #E0E0E0}
+  .wl-pop .bd{padding:14px 22px 16px;display:grid;grid-template-columns:auto 1fr;gap:12px 16px}
+  .wl-pop .k{color:#747474}
+  .wl-pop .v{word-break:break-word}
 </style>
 </head>
 <body>
@@ -2202,7 +2215,9 @@ function wlToggleF(group,k){
   if(i<0) a.push(k); else a.splice(i,1);
   var p={page:1, wlShown:WL_PAGE}; p[key]=a; setState(p); wlSyncUrl(true);
 }
-function wlClearF(){ setState({wlStages:[], wlJoin:[], page:1, wlShown:WL_PAGE}); wlSyncUrl(true); }
+function wlClearF(){ setState({wlStages:[], wlJoin:[], page:1, wlShown:WL_PAGE, wlMenu:null}); wlSyncUrl(true); }
+/* To verify filter: one stage at a time (single select, like the Completed filter) */
+function wlSetStage(k){ setState({wlStages:[k], wlJoin:[], page:1, wlShown:WL_PAGE, wlMenu:null}); wlSyncUrl(true); }
 function setWlWhen(w){ setState({wlWhen:w, page:1, wlShown:WL_PAGE, wlMenu:null}); wlSyncUrl(true); }
 /* F1: export the currently-filtered worklist to Excel. Uses the same wlList() the screen shows,
    so it respects the active status card, the timing/outcome segment, and the search. Dependency-free
@@ -2418,7 +2433,7 @@ function worklistView(){
     '<div class="wlf-search">'+searchIcon2()+'<input id="rh-q" type="search" placeholder="Search by name, RHID or email" autocomplete="off" value="'+h(s.q)+'" oninput="onQuery(this.value)">'+dropdown+'</div>'+
     '<div class="wlf-div"></div>'+
     (view==='pending'
-      ? '<div class="wlf-seg'+(state.wlMenu==='flt-pend'?' open':'')+(fPicked.length?' set':'')+'" role="button" aria-label="Filter" onclick="event.stopPropagation();wlToggleMenu(\'flt-pend\')">'+h(fLbl)+' ('+fCount+') '+caret+fMenu()+'</div>'
+      ? '<div class="wlf-seg'+(state.wlMenu==='flt-pend'?' open':'')+(fPicked.length?' set':'')+'" role="button" aria-label="Filter" onclick="event.stopPropagation();wlToggleMenu(\'flt-pend\')">'+h(fLbl)+' ('+fCount+') '+caret+fmenu('flt-pend', [{val:'all',label:'All',count:statusRows.length,pick:'wlClearF()'}].concat(WL_STAGES.filter(function(t){ return t[0]!=='notjoined'; }).map(function(t){ return {val:t[0],label:t[1],count:statusRows.filter(function(c){ return stageKey(c)===t[0]; }).length,pick:"wlSetStage('"+t[0]+"')"}; })), fSt.length===1?fSt[0]:'all')+'</div>'
       : '<div class="wlf-seg'+(state.wlMenu==='flt-when'?' open':'')+'" role="button" aria-label="Filter by outcome" onclick="event.stopPropagation();wlToggleMenu(\'flt-when\')">'+h(whenLbl)+' ('+segCount(when)+') '+caret+
           fmenu('flt-when', SEG.map(function(t){ return {val:t[0],label:t[1],count:segCount(t[0]),pick:"setWlWhen('"+t[0]+"')"}; }), when)+
         '</div>')+
@@ -2450,7 +2465,9 @@ function worklistView(){
       var div=firstRow?'':'border-top:1px solid #EEF1F5;'; firstRow=false;
       // Completed rows have no kebab; others keep a 30px spacer so pills stay aligned
       var kebab = '';   // row menu (Change joining date / Not joining) removed 2026-11-05
-      var sub = h(c.rhid+' · DOJ: '+fmtLong(c.joiningISO)+(c.email?' · '+c.email:''));   // email last: a long one is cut, never the RHID or date
+      var sub = h(c.rhid+' · DOJ: '+fmtLong(c.joiningISO))+
+        '<button type="button" class="wl-det tip left" data-tip="Candidate details" aria-label="Candidate details" aria-haspopup="dialog" onclick="event.stopPropagation();wlDetails(this,\''+c.id+'\')">'+
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
       var upTag = '';   // the name stands alone on the first line
       html+='<div class="wl-row" role="button" tabindex="0" onclick="pick(\''+c.id+'\')" style="'+div+'">'+
         candAvatar(c,42)+
@@ -3541,6 +3558,28 @@ function synthCompletedEntry(c){
   wlApplyUrl();
   reportOnlyView();
 })();
+</script>
+
+<script>
+/* worklist: "Candidate details" popover under the chevron after the DOJ; closes on outside click, Esc, scroll or a second click */
+var _wlPop=null;
+function wlDetailsClose(){ if(_wlPop){ _wlPop.el.remove(); if(_wlPop.btn) _wlPop.btn.setAttribute('aria-expanded','false'); _wlPop=null; } }
+function wlDetails(btn, id){
+  var same=_wlPop && _wlPop.id===id; wlDetailsClose(); if(same) return;
+  var c=CANDIDATES.find(function(x){ return x.id===id; }); if(!c) return;
+  var el=document.createElement('div'); el.className='wl-pop'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Candidate details');
+  el.innerHTML='<div class="hd">Candidate details</div><div class="bd">'+
+    [['Job:',c.req],['Email:',c.email],['Phone:',c.phone]].map(function(f){ return '<div class="k">'+h(f[0])+'</div><div class="v">'+h(f[1]||'-')+'</div>'; }).join('')+'</div>';
+  el.addEventListener('click', function(e){ e.stopPropagation(); });
+  document.body.appendChild(el);
+  var r=btn.getBoundingClientRect(), x=r.left+window.scrollX-12, y=r.bottom+window.scrollY+8;
+  x=Math.max(8, Math.min(x, window.scrollX+document.documentElement.clientWidth-el.offsetWidth-8));
+  el.style.left=x+'px'; el.style.top=y+'px';
+  btn.setAttribute('aria-expanded','true'); _wlPop={id:id, el:el, btn:btn};
+}
+document.addEventListener('click', function(){ wlDetailsClose(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') wlDetailsClose(); });
+window.addEventListener('resize', wlDetailsClose);
 </script>
 </body>
 </html>
