@@ -2067,6 +2067,10 @@ sign-off:
   live because that task suits Gemini.)
 - **row ownership / assignment** (prerequisite for a per-recruiter or shared attention queue).
 
+## Illustrations (marketing assets, not used by the app)
+- `assets/joining-day-identity-check-illustrations/` — 6 Ian/Xiaohei-style explainer drawings of the feature (generated in ChatGPT from Claude-written prompts).
+- `assets/life-of-zack-illustrations/` — 8 drawings for the "Life of Zack" story video (before: proxy-interview story; after: the joining-day check). Prompts: `D:\Codebase\Joining day photo verification\videos\life-of-zack\image-prompts.md`. The video itself is built outside this repo in `D:\Codebase\Joining day photo verification\videos\life-of-zack\`.
+
 ## Pravin's feedback pass (26 Nov 2026)
 
 Source: the "Onboarding Impersonation Check - Feedback" sheet (rows 3 to 26). Each change was mocked and approved
@@ -2221,3 +2225,14 @@ The downloaded report and the View report preview (`reportPrintDoc`) now match t
   - Admin leftover, still to change, and only through a separate mock first: the add-reason error "'Other' is always offered to recruiters…" is no longer true.
 - **Step scripts:** `feedback-steps-pravin/step33.py` and `step34.py`.
 - **Tests:** `source/fix_tests_result_no_other.py`. 360 pass, with the Other-note tests replaced.
+
+### Downloaded report: heading, legend, footer page numbers (7 Dec 2026)
+Lined up with the interview impersonation report (mock: `interview-report-mock/`), after a side-by-side review with the manager.
+- **Heading:** "Impersonation Report", centred under the black bar. The name, "RHID · Job" and the Report submitted / Report ID fields are centred under it. The initials circle is gone.
+- **No DOJ** in the line under the name. The candidate photo date and Report submitted already carry the joining day, and the interview report has no DOJ.
+- **Overall status never scrolls** in the report (View report or PDF). All rows are listed. The in-app Completed page still scrolls after 5, as before.
+- **"What overall status means:"** at the end, as an unboxed key: Match (No evidence of impersonation found), Not a match (Evidence of impersonation found), Inconclusive (No photo could be compared). It replaces nothing; the onboarding report had no key before. The bordered table look was dropped because it read like a new report starting.
+- **Footer and page number on every PDF page:** `@page` margin boxes (`@bottom-left` the confidentiality note, `@bottom-right` "Page n of N"). The in-flow footer at the end is hidden when printing. The margin-box footer cannot mix weights, so the "In the absence of such permission…" sentence is no longer bold in the PDF.
+- **Open:** the onboarding report says "Inconclusive" where the interview report says "Unverifiable" for the same meaning (nothing could be compared). One word should win.
+- **Source changes:** made directly in `source/verify-identity.html` (report builder near `rpt-print pd2`, CSS near `.pd2 .pp-foot`). Backup: `old-versions/verify-identity-pre-report-heading-2026-12-07.html`. Version copy: `old-versions/verify-identity-v84.html`.
+- **Tests:** `source/fix_tests_report_heading.py`. 362 pass.
