@@ -2249,3 +2249,9 @@ Lined up with the interview impersonation report (mock: `interview-report-mock/`
 
 ### Key wording: Unverifiable (10 Dec 2026)
 - "What overall status means:" now reads **Unverifiable: None of the photos could be compared or confirmed.** (was "No photo could be compared."). Rohan's wording. Version copy: `old-versions/verify-identity-v87.html`. Tests: 362 pass.
+
+### Report footer: "Important:" on every PDF page, page number centred (10 Dec 2026)
+- The footer now reads **Important:** (bold, own line) followed by the confidentiality note, with no bold sentence. Same wording in the interview impersonation report.
+- In the PDF it repeats at the bottom of **every page** above a thin grey rule, with **"Page n of N" centred** under it (`@page @bottom-center`). How: a print-only `.pp-fix` block fixed to the page bottom; the table's `tfoot` spacer (22mm) keeps the cards clear of it. The in-flow footer at the end shows on screen only.
+- Page 1: `@page` top margin is now 0 on every page (so the fixed footer sits the same on each), the `thead` spacer gives 12mm on later pages, and the black band is pulled up on page 1.
+- **Source change:** `source/verify-identity.html` (print CSS near `@page`, footer markup at the end of the report builder). Backup: `old-versions/verify-identity-pre-footer-2026-12-10.html`. Version copy: `old-versions/verify-identity-v88.html`. Tests: 362 pass.
