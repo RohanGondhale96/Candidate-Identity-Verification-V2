@@ -2241,3 +2241,8 @@ Lined up with the interview impersonation report (mock: `interview-report-mock/`
 - The two fields under the candidate name now sit at the two ends of the row, lined up with the Overall status text (18px in): **Report submitted** left aligned on the left, **Report ID** right aligned on the right. The heading, name and RHID · Job line stay centred.
 - Same layout in the interview impersonation report mock (Report created / Report ID). The PDF footer (confidentiality note left, "Page n of N" right) is the same in both reports.
 - **Source change:** `.pd2 .rpt-fields` in `source/verify-identity.html`. Version copy: `old-versions/verify-identity-v85.html`. Tests: 362 pass.
+
+### Downloaded report says Unverifiable, not Inconclusive (10 Dec 2026)
+- When nothing could be compared, the downloaded report's Overall status and its "What overall status means:" key now say **Unverifiable** (grey), the same word the interview impersonation report uses. The in-app worklist, filters, Completed pills and activity log still say Inconclusive: not changed yet.
+- **Source change:** `vword` and the legend list in the report builder (`source/verify-identity.html`). Version copy: `old-versions/verify-identity-v86.html`. Tests: 362 pass (legend test now checks Unverifiable and that the report never says Inconclusive).
+- **Stand-alone review copies with a Download PDF button:** `onboarding-report-download/` and `interview-report-download/` in the project folder (outside this repo). Each has Result buttons and saved PDFs per result; opened from disk, the button opens the print dialog.

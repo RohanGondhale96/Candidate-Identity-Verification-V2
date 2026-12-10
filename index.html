@@ -2080,7 +2080,7 @@ function reportPrintDoc(s, c){
   try{ return withState({decision:dec, rows:rows, entry:hh, photo:s.photo, openRows:{}, _noStale:old}, function(){
     var stale=!!(c&&c.staleInfo) && !old;
     var vv=reportVerdict(rows), inconc=(vv.tier==='inconclusive');
-    var vcol=inconc?'#5F5E5A':(vv.confirmed?'#1a8a3a':'#D93025'), vword=inconc?'Inconclusive':(vv.confirmed?'Match':'Not a match');
+    var vcol=inconc?'#5F5E5A':(vv.confirmed?'#1a8a3a':'#D93025'), vword=inconc?'Unverifiable':(vv.confirmed?'Match':'Not a match');
     var by=(dec&&dec.by)||(c.wl&&c.wl.by)||'A. Sharma';
     var out='<div class="rpt-print pd2"><table class="pp-frame"><thead><tr><td><div class="pp-sp"></div></td></tr></thead><tfoot><tr><td><div class="pp-sp"></div></td></tr></tfoot><tbody><tr><td>';
     out+='<div class="pd2-band"><img class="pd-logo" src="'+RH_LOGO+'" alt="RippleHire">'+
@@ -2109,7 +2109,7 @@ function reportPrintDoc(s, c){
         '</div></article>';
     });
     out+='<div class="lg-sep"></div><div class="lgB"><div class="lgB-h">What overall status means:</div>'+
-      [['#1a8a3a','Match','No evidence of impersonation found.'],['#D93025','Not a match','Evidence of impersonation found.'],['#5F5E5A','Inconclusive','No photo could be compared.']].map(function(x){
+      [['#1a8a3a','Match','No evidence of impersonation found.'],['#D93025','Not a match','Evidence of impersonation found.'],['#5F5E5A','Unverifiable','No photo could be compared.']].map(function(x){
         return '<div class="lgB-r"><span style="color:'+x[0]+'">'+x[1]+'</span><span>'+x[2]+'</span></div>'; }).join('')+'</div>';
     out+='<div class="pp-foot">This is a highly confidential document. Any use of such data other than for its original purpose will require the explicit and written permission of &lt;Company name&gt;. <b>In the absence of such permission, any publishing or wrongful use of such data will be considered as a breach of contract.</b></div>';
     out+='</td></tr></tbody></table></div>';
