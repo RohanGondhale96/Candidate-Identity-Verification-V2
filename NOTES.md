@@ -2246,3 +2246,6 @@ Lined up with the interview impersonation report (mock: `interview-report-mock/`
 - When nothing could be compared, the downloaded report's Overall status and its "What overall status means:" key now say **Unverifiable** (grey), the same word the interview impersonation report uses. The in-app worklist, filters, Completed pills and activity log still say Inconclusive: not changed yet.
 - **Source change:** `vword` and the legend list in the report builder (`source/verify-identity.html`). Version copy: `old-versions/verify-identity-v86.html`. Tests: 362 pass (legend test now checks Unverifiable and that the report never says Inconclusive).
 - **Stand-alone review copies with a Download PDF button:** `onboarding-report-download/` and `interview-report-download/` in the project folder (outside this repo). Each has Result buttons and saved PDFs per result; opened from disk, the button opens the print dialog.
+
+### Key wording: Unverifiable (10 Dec 2026)
+- "What overall status means:" now reads **Unverifiable: None of the photos could be compared or confirmed.** (was "No photo could be compared."). Rohan's wording. Version copy: `old-versions/verify-identity-v87.html`. Tests: 362 pass.

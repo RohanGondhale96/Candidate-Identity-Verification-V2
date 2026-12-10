@@ -2109,7 +2109,7 @@ function reportPrintDoc(s, c){
         '</div></article>';
     });
     out+='<div class="lg-sep"></div><div class="lgB"><div class="lgB-h">What overall status means:</div>'+
-      [['#1a8a3a','Match','No evidence of impersonation found.'],['#D93025','Not a match','Evidence of impersonation found.'],['#5F5E5A','Unverifiable','No photo could be compared.']].map(function(x){
+      [['#1a8a3a','Match','No evidence of impersonation found.'],['#D93025','Not a match','Evidence of impersonation found.'],['#5F5E5A','Unverifiable','None of the photos could be compared or confirmed.']].map(function(x){
         return '<div class="lgB-r"><span style="color:'+x[0]+'">'+x[1]+'</span><span>'+x[2]+'</span></div>'; }).join('')+'</div>';
     out+='<div class="pp-foot">This is a highly confidential document. Any use of such data other than for its original purpose will require the explicit and written permission of &lt;Company name&gt;. <b>In the absence of such permission, any publishing or wrongful use of such data will be considered as a breach of contract.</b></div>';
     out+='</td></tr></tbody></table></div>';
