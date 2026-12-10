@@ -2236,3 +2236,8 @@ Lined up with the interview impersonation report (mock: `interview-report-mock/`
 - **Open:** the onboarding report says "Inconclusive" where the interview report says "Unverifiable" for the same meaning (nothing could be compared). One word should win.
 - **Source changes:** made directly in `source/verify-identity.html` (report builder near `rpt-print pd2`, CSS near `.pd2 .pp-foot`). Backup: `old-versions/verify-identity-pre-report-heading-2026-12-07.html`. Version copy: `old-versions/verify-identity-v84.html`.
 - **Tests:** `source/fix_tests_report_heading.py`. 362 pass.
+
+### Downloaded report: Report submitted left, Report ID right (10 Dec 2026)
+- The two fields under the candidate name now sit at the two ends of the row, lined up with the Overall status text (18px in): **Report submitted** left aligned on the left, **Report ID** right aligned on the right. The heading, name and RHID · Job line stay centred.
+- Same layout in the interview impersonation report mock (Report created / Report ID). The PDF footer (confidentiality note left, "Page n of N" right) is the same in both reports.
+- **Source change:** `.pd2 .rpt-fields` in `source/verify-identity.html`. Version copy: `old-versions/verify-identity-v85.html`. Tests: 362 pass.
